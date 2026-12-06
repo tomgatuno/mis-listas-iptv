@@ -25,7 +25,6 @@ SOURCES = {
         "epg": "https://raw.githubusercontent.com/tomgatuno/mis-listas-iptv/main/es_pluto_epg.xml.gz",
         "raw_epg": "raw_es_pluto.xml.gz",
         "out_epg": "es_pluto_epg.xml.gz",
-        "prefix": "pluto_es",
         "use_ripper_fallback": True,
         "filter_latam": True,
     },
@@ -34,7 +33,6 @@ SOURCES = {
         "epg": "https://raw.githubusercontent.com/tomgatuno/mis-listas-iptv/main/es_pluto_epg.xml.gz",
         "raw_epg": None,
         "out_epg": None,
-        "prefix": None,
         "use_ripper_fallback": False,
         "filter_latam": True,
     },
@@ -43,7 +41,6 @@ SOURCES = {
         "epg": "https://raw.githubusercontent.com/tomgatuno/mis-listas-iptv/main/uk_pluto_epg.xml.gz",
         "raw_epg": "raw_uk_pluto.xml.gz",
         "out_epg": "uk_pluto_epg.xml.gz",
-        "prefix": "pluto_uk",
         "use_ripper_fallback": False,
         "filter_latam": False,
     },
@@ -52,7 +49,6 @@ SOURCES = {
         "epg": "https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz",
         "raw_epg": None,
         "out_epg": None,
-        "prefix": None,
         "use_ripper_fallback": False,
         "filter_latam": False,
     },
@@ -61,7 +57,6 @@ SOURCES = {
         "epg": "https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz",
         "raw_epg": None,
         "out_epg": None,
-        "prefix": None,
         "use_ripper_fallback": False,
         "filter_latam": False,
     },
@@ -110,29 +105,13 @@ def download_file(url, dest_path):
         print(f"Aviso descargando {dest_path}: {e}")
         return False
 
-def parse_xml_gz(gz_path, id_prefix=None):
+def parse_xml_gz(gz_path):
     if not gz_path or not os.path.exists(gz_path):
-        return None, {}, {}, {}
+        return None, {}, {}
     try:
         with open(gz_path, "rb") as f:
             xml_bytes = gzip.decompress(f.read())
         root = ET.fromstring(xml_bytes)
-
-        # Si se indica id_prefix, reescribir todos los IDs largos a IDs cortos limpios
-        id_remap = {}
-        if id_prefix:
-            idx = 1
-            for ch in root.findall("channel"):
-                old_id = ch.attrib.get("id", "")
-                if old_id and old_id not in id_remap:
-                    new_id = f"{id_prefix}_{idx:03d}"
-                    id_remap[old_id] = new_id
-                    ch.attrib["id"] = new_id
-                    idx += 1
-            for p in root.findall("programme"):
-                old_c = p.attrib.get("channel", "")
-                if old_c in id_remap:
-                    p.attrib["channel"] = id_remap[old_c]
 
         prog_counts = {}
         title_to_cid = {}
@@ -169,10 +148,10 @@ def parse_xml_gz(gz_path, id_prefix=None):
             if tnorm not in active_map and prog_counts.get(cid, 0) > 0:
                 active_map[tnorm] = {"id": cid, "logo": cid_to_logo.get(cid, ""), "count": prog_counts[cid]}
 
-        return root, active_map, logo_map, id_remap
+        return root, active_map, logo_map
     except Exception as e:
         print(f"Error leyendo {gz_path}: {e}")
-        return None, {}, {}, {}
+        return None, {}, {}
 
 def lookup_value(raw_name, target_map):
     norm = normalize_name(raw_name)
@@ -208,25 +187,46 @@ def load_blacklist():
     except FileNotFoundError:
         return []
 
-def merge_extra_epg(base_root, rip_root, extra_cids, out_epg):
-    if extra_cids and rip_root is not None:
+def build_numbered_epg(base_root, rip_root, channel_assignments, out_epg):
+    # Crear un XML limpio donde el id de cada canal es su número exacto ("1", "2", ..., "30", "32", "33"...)
+    new_root = ET.Element("tv")
+    base_channels = {ch.attrib.get("id", ""): ch for ch in base_root.findall("channel")}
+    rip_channels = {ch.attrib.get("id", ""): ch for ch in rip_root.findall("channel")} if rip_root is not None else {}
+
+    old_to_num = {}
+    for ch_num, info in channel_assignments.items():
+        old_cid = info["old_cid"]
+        source = info["source"]
+        old_to_num[(source, old_cid)] = ch_num
+
+        src_ch = base_channels.get(old_cid) if source == "base" else rip_channels.get(old_cid)
+        new_ch = ET.SubElement(new_root, "channel", {"id": ch_num})
+        dn = ET.SubElement(new_ch, "display-name")
+        dn.text = info["name"]
+        if src_ch is not None:
+            icon = src_ch.find("icon")
+            if icon is not None and icon.attrib.get("src"):
+                ET.SubElement(new_ch, "icon", {"src": icon.attrib["src"]})
+
+    for prog in base_root.findall("programme"):
+        key = ("base", prog.attrib.get("channel", ""))
+        if key in old_to_num:
+            prog.attrib["channel"] = old_to_num[key]
+            new_root.append(prog)
+
+    if rip_root is not None:
         now_utc = datetime.now(timezone.utc)
         min_str = (now_utc - timedelta(hours=6)).strftime("%Y%m%d%H%M%S")
         max_str = (now_utc + timedelta(hours=48)).strftime("%Y%m%d%H%M%S")
-
-        existing_cids = {ch.attrib.get("id", "") for ch in base_root.findall("channel")}
-        for ch in rip_root.findall("channel"):
-            cid = ch.attrib.get("id", "")
-            if cid in extra_cids and cid not in existing_cids:
-                base_root.append(ch)
-
         for prog in rip_root.findall("programme"):
-            if prog.attrib.get("channel", "") in extra_cids:
+            key = ("rip", prog.attrib.get("channel", ""))
+            if key in old_to_num:
                 start_t = prog.attrib.get("start", "")[:14]
                 if min_str <= start_t <= max_str:
-                    base_root.append(prog)
+                    prog.attrib["channel"] = old_to_num[key]
+                    new_root.append(prog)
 
-    xml_out = ET.tostring(base_root, encoding="utf-8", xml_declaration=True)
+    xml_out = ET.tostring(new_root, encoding="utf-8", xml_declaration=True)
     with gzip.open(out_epg, "wb") as f:
         f.write(xml_out)
 
@@ -234,13 +234,14 @@ def process_playlist(filename, cfg, blacklist, ripper_data):
     req = urllib.request.Request(cfg["url"], headers=BROWSER_HEADERS)
     raw_lines = urllib.request.urlopen(req, timeout=30).read().decode("utf-8").splitlines()
 
-    base_root, base_active, base_logos, id_remap = parse_xml_gz(cfg.get("raw_epg"), cfg.get("prefix"))
-    rip_root, rip_active, rip_logos, _ = ripper_data if cfg.get("use_ripper_fallback") else (None, {}, {}, {})
+    base_root, base_active, base_logos = parse_xml_gz(cfg.get("raw_epg"))
+    rip_root, rip_active, rip_logos = ripper_data if cfg.get("use_ripper_fallback") else (None, {}, {})
 
     output = [f'#EXTM3U x-tvg-url="{cfg["epg"]}"']
     seen_names = set()
     seen_urls = set()
-    extra_cids_needed = set()
+    channel_assignments = {}
+    ch_counter = 1
 
     i = 0
     while i < len(raw_lines):
@@ -267,28 +268,30 @@ def process_playlist(filename, cfg, blacklist, ripper_data):
             if base_name in seen_names:
                 continue
 
-            # Extraer el ID original si existía y mapearlo al ID corto
-            orig_id_match = re.search(r'tvg-id="([^"]*)"', extinf)
-            orig_id = orig_id_match.group(1) if orig_id_match else ""
-            remapped_id = id_remap.get(orig_id, "")
+            ch_num = str(ch_counter)
+            ch_counter += 1
 
             match = lookup_value(name, base_active)
+            source_tag = "base"
             logo = lookup_value(name, base_logos)
 
             if not match and rip_active:
                 fb = lookup_value(name, rip_active)
                 if fb:
                     match = fb
-                    extra_cids_needed.add(fb["id"])
+                    source_tag = "rip"
                     if not logo:
                         logo = lookup_value(name, rip_logos)
 
-            final_id = match["id"] if match else (remapped_id if remapped_id else orig_id)
-            final_logo = logo if logo else (match.get("logo", "") if match else "")
+            if match and base_root is not None:
+                channel_assignments[ch_num] = {
+                    "old_cid": match["id"],
+                    "source": source_tag,
+                    "name": name,
+                }
 
-            attrs = ""
-            if final_id:
-                attrs += f' tvg-id="{final_id}"'
+            final_logo = logo if logo else (match.get("logo", "") if match else "")
+            attrs = f' tvg-id="{ch_num}" tvg-chno="{ch_num}"'
             if final_logo:
                 attrs += f' tvg-logo="{final_logo}"'
 
@@ -307,7 +310,7 @@ def process_playlist(filename, cfg, blacklist, ripper_data):
     out_epg = cfg.get("out_epg")
     if out_epg and base_root is not None:
         try:
-            merge_extra_epg(base_root, rip_root, extra_cids_needed, out_epg)
+            build_numbered_epg(base_root, rip_root, channel_assignments, out_epg)
         except Exception as e:
             print(f"Error generando {out_epg}: {e}")
 
