@@ -1,5 +1,6 @@
 import difflib
 import gzip
+import os
 import re
 import unicodedata
 import urllib.request
@@ -12,40 +13,51 @@ BROWSER_HEADERS = {
     "Referer": "https://i.mjh.nz/",
 }
 
-EPG_MIRRORS = {
-    "es_pluto_epg.xml.gz": "https://i.mjh.nz/PlutoTV/es.xml.gz",
-    "uk_pluto_epg.xml.gz": "https://i.mjh.nz/PlutoTV/gb.xml.gz",
+EPG_URLS = {
+    "es_pluto": "https://i.mjh.nz/PlutoTV/es.xml.gz",
+    "uk_pluto": "https://i.mjh.nz/PlutoTV/gb.xml.gz",
+    "all_pluto": "https://i.mjh.nz/PlutoTV/all.xml.gz",
 }
 
 SOURCES = {
     "es_pluto.m3u": {
         "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/es_pluto.m3u",
         "epg": "https://raw.githubusercontent.com/tomgatuno/mis-listas-iptv/main/es_pluto_epg.xml.gz",
-        "local_epg": "es_pluto_epg.xml.gz",
+        "raw_epg": "raw_es_pluto.xml.gz",
+        "out_epg": "es_pluto_epg.xml.gz",
+        "use_all_fallback": True,
         "filter_latam": True,
     },
     "es_rakuten.m3u": {
         "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/es_rakuten.m3u",
         "epg": "https://epg.kanya.io/es/guide.xml.gz",
-        "local_epg": None,
+        "raw_epg": None,
+        "out_epg": None,
+        "use_all_fallback": False,
         "filter_latam": True,
     },
     "uk_pluto.m3u": {
         "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/uk_pluto.m3u",
         "epg": "https://raw.githubusercontent.com/tomgatuno/mis-listas-iptv/main/uk_pluto_epg.xml.gz",
-        "local_epg": "uk_pluto_epg.xml.gz",
+        "raw_epg": "raw_uk_pluto.xml.gz",
+        "out_epg": "uk_pluto_epg.xml.gz",
+        "use_all_fallback": False,
         "filter_latam": False,
     },
     "uk_rakuten.m3u": {
         "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/uk_rakuten.m3u",
         "epg": "https://epg.kanya.io/uk/guide.xml.gz",
-        "local_epg": None,
+        "raw_epg": None,
+        "out_epg": None,
+        "use_all_fallback": False,
         "filter_latam": False,
     },
     "uk_samsung.m3u": {
         "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/uk_samsung.m3u",
         "epg": "https://epg.kanya.io/uk/guide.xml.gz",
-        "local_epg": None,
+        "raw_epg": None,
+        "out_epg": None,
+        "use_all_fallback": False,
         "filter_latam": False,
     },
 }
@@ -71,40 +83,43 @@ def normalize_name(name):
     cleaned = strip_accents(cleaned.lower())
     return re.sub(r"[^a-z0-9]", "", cleaned)
 
-def download_epgs():
-    for out_file, url in EPG_MIRRORS.items():
-        try:
-            req = urllib.request.Request(url, headers=BROWSER_HEADERS)
-            data = urllib.request.urlopen(req, timeout=30).read()
-            # Verificar que es un archivo gzip válido antes de sobrescribir
-            gzip.decompress(data)
-            with open(out_file, "wb") as f:
-                f.write(data)
-            print(f"OK descargando {out_file} ({len(data)} bytes)")
-        except Exception as e:
-            print(f"Aviso descargando {out_file}: {e}")
+def download_file(url, dest_path):
+    try:
+        req = urllib.request.Request(url, headers=BROWSER_HEADERS)
+        data = urllib.request.urlopen(req, timeout=60).read()
+        gzip.decompress(data)
+        with open(dest_path, "wb") as f:
+            f.write(data)
+        print(f"OK descargando {dest_path} ({len(data)} bytes)")
+        return True
+    except Exception as e:
+        print(f"Aviso descargando {dest_path}: {e}")
+        return False
 
-def build_channel_map(gz_path):
-    if not gz_path:
-        return {}, []
+def parse_xml_gz(gz_path):
+    if not gz_path or not os.path.exists(gz_path):
+        return None, {}, set()
     try:
         with open(gz_path, "rb") as f:
             xml_bytes = gzip.decompress(f.read())
         root = ET.fromstring(xml_bytes)
+        channels_with_progs = {p.attrib.get("channel", "") for p in root.findall("programme")}
         mapping = {}
         for ch in root.findall("channel"):
             cid = ch.attrib.get("id", "")
             icon_el = ch.find("icon")
             logo = icon_el.attrib.get("src", "") if icon_el is not None else ""
+            has_progs = cid in channels_with_progs
             for dn in ch.findall("display-name"):
                 if dn.text and cid:
                     norm = normalize_name(dn.text)
-                    mapping[norm] = {"id": cid, "logo": logo}
-        print(f"[{gz_path}] Canales válidos en XML: {len(mapping)}")
-        return mapping, list(mapping.keys())
+                    # Priorizar canales que sí tienen programas
+                    if norm not in mapping or (has_progs and not mapping[norm]["has_progs"]):
+                        mapping[norm] = {"id": cid, "logo": logo, "has_progs": has_progs}
+        return root, mapping, channels_with_progs
     except Exception as e:
         print(f"Error leyendo {gz_path}: {e}")
-        return {}, []
+        return None, {}, set()
 
 def find_best_match(raw_name, epg_map, xml_keys):
     norm = normalize_name(raw_name)
@@ -138,14 +153,20 @@ def load_blacklist():
     except FileNotFoundError:
         return []
 
-def clean_playlist(filename, cfg, blacklist):
+def process_playlist(filename, cfg, blacklist, all_data):
     req = urllib.request.Request(cfg["url"], headers=BROWSER_HEADERS)
     raw_lines = urllib.request.urlopen(req, timeout=30).read().decode("utf-8").splitlines()
-    epg_map, xml_keys = build_channel_map(cfg.get("local_epg"))
+
+    base_root, base_map, base_progs = parse_xml_gz(cfg.get("raw_epg"))
+    base_keys = list(base_map.keys())
+
+    all_root, all_map, all_progs = all_data if cfg.get("use_all_fallback") else (None, {}, set())
+    all_keys = list(all_map.keys())
 
     output = [f'#EXTM3U x-tvg-url="{cfg["epg"]}"']
     seen_names = set()
     seen_urls = set()
+    extra_cids_needed = set()
 
     i = 0
     while i < len(raw_lines):
@@ -172,7 +193,17 @@ def clean_playlist(filename, cfg, blacklist):
             if base_name in seen_names:
                 continue
 
-            match = find_best_match(name, epg_map, xml_keys)
+            match = find_best_match(name, base_map, base_keys)
+            # Si no está en es.xml.gz o no tiene programas ahí, buscar en all.xml.gz
+            if (not match or not match["has_progs"]) and all_map:
+                fb = find_best_match(name, all_map, all_keys)
+                if fb and fb["has_progs"]:
+                    # Conservar el logo español si existía
+                    if match and match["logo"]:
+                        fb = {"id": fb["id"], "logo": match["logo"], "has_progs": True}
+                    match = fb
+                    extra_cids_needed.add(fb["id"])
+
             if match:
                 cid = match["id"]
                 logo = match["logo"]
@@ -197,8 +228,39 @@ def clean_playlist(filename, cfg, blacklist):
     with open(filename, "w", encoding="utf-8") as f:
         f.write("\n".join(output) + "\n")
 
+    # Generar el XML EPG final fusionando los canales/programas extra necesarios desde all.xml.gz
+    out_epg = cfg.get("out_epg")
+    if out_epg and base_root is not None:
+        if extra_cids_needed and all_root is not None:
+            existing_cids = {ch.attrib.get("id", "") for ch in base_root.findall("channel")}
+            for ch in all_root.findall("channel"):
+                cid = ch.attrib.get("id", "")
+                if cid in extra_cids_needed and cid not in existing_cids:
+                    base_root.append(ch)
+            for prog in all_root.findall("programme"):
+                if prog.attrib.get("channel", "") in extra_cids_needed:
+                    base_root.append(prog)
+            print(f"[{out_epg}] Rellenados {len(extra_cids_needed)} canales desde all.xml.gz")
+
+        xml_out = ET.tostring(base_root, encoding="utf-8", xml_declaration=True)
+        with gzip.open(out_epg, "wb") as f:
+            f.write(xml_out)
+
+    # Limpiar archivos temporales para no subir archivos gigantes al repo
+    for tmp in (cfg.get("raw_epg"), "raw_all_pluto.xml.gz"):
+        if tmp and os.path.exists(tmp):
+            os.remove(tmp)
+
 if __name__ == "__main__":
-    download_epgs()
+    download_file(EPG_URLS["es_pluto"], "raw_es_pluto.xml.gz")
+    download_file(EPG_URLS["uk_pluto"], "raw_uk_pluto.xml.gz")
+    download_file(EPG_URLS["all_pluto"], "raw_all_pluto.xml.gz")
+
+    all_data = parse_xml_gz("raw_all_pluto.xml.gz")
     bl = load_blacklist()
+
     for fname, config in SOURCES.items():
-        clean_playlist(fname, config, bl)
+        process_playlist(fname, config, bl, all_data)
+
+    if os.path.exists("raw_all_pluto.xml.gz"):
+        os.remove("raw_all_pluto.xml.gz")
