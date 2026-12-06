@@ -25,14 +25,16 @@ SOURCES = {
         "epg": "https://raw.githubusercontent.com/tomgatuno/mis-listas-iptv/main/es_pluto_epg.xml.gz",
         "raw_epg": "raw_es_pluto.xml.gz",
         "out_epg": "es_pluto_epg.xml.gz",
+        "id_prefix": "ch",
         "use_ripper_fallback": True,
         "filter_latam": True,
     },
     "es_rakuten.m3u": {
         "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/es_rakuten.m3u",
-        "epg": "https://raw.githubusercontent.com/tomgatuno/mis-listas-iptv/main/es_pluto_epg.xml.gz",
-        "raw_epg": None,
-        "out_epg": None,
+        "epg": "https://raw.githubusercontent.com/tomgatuno/mis-listas-iptv/main/es_rakuten_epg.xml.gz",
+        "raw_epg": "raw_es_ripper.xml.gz",
+        "out_epg": "es_rakuten_epg.xml.gz",
+        "id_prefix": "rk",
         "use_ripper_fallback": False,
         "filter_latam": True,
     },
@@ -41,6 +43,7 @@ SOURCES = {
         "epg": "https://raw.githubusercontent.com/tomgatuno/mis-listas-iptv/main/uk_pluto_epg.xml.gz",
         "raw_epg": "raw_uk_pluto.xml.gz",
         "out_epg": "uk_pluto_epg.xml.gz",
+        "id_prefix": "ukp",
         "use_ripper_fallback": False,
         "filter_latam": False,
     },
@@ -49,6 +52,7 @@ SOURCES = {
         "epg": "https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz",
         "raw_epg": None,
         "out_epg": None,
+        "id_prefix": "ukr",
         "use_ripper_fallback": False,
         "filter_latam": False,
     },
@@ -57,6 +61,7 @@ SOURCES = {
         "epg": "https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz",
         "raw_epg": None,
         "out_epg": None,
+        "id_prefix": "uks",
         "use_ripper_fallback": False,
         "filter_latam": False,
     },
@@ -77,16 +82,24 @@ MANUAL_ALIASES = {
     "reinoinfantil": ["reinoinfantil"],
     "lupin": ["lupinthe3rd", "lupiniii", "lupin"],
     "matteljunior": ["junior", "matteljunior"],
+    "peliculastop": ["rakutentvpeliculastop", "peliculastop"],
+    "cineaccion": ["rakutentvcineaccion", "cineaccion"],
+    "cinedrama": ["rakutentvcinedrama", "cinedrama"],
+    "cinecomedia": ["rakutentvcinecomedia", "cinecomedia"],
+    "cineromance": ["rakutentvcineromance", "cineromance"],
+    "cinethriller": ["rakutentvcinethriller", "cinethriller"],
+    "cineespanol": ["rakutentvcineespanol", "cineespanol"],
+    "family": ["rakutentvfamily", "family"],
 }
 
 CATEGORY_RULES = [
-    ("Infantil y Anime", ("bob esponja", "barbie", "heidi", "icarly", "tortugas ninja", "pitufos", "junior", "monster high", "rugrats", "winx", "kids", "teen", "dragon ball", "caballeros del zodiaco", "lupin", "anime", "reino infantil", "érase una vez")),
-    ("Cine", ("cine", "sensacine", "thrillers", "horror", "gore", "western", "zombies", "sci-fi", "psycho", "catástrofes")),
-    ("Deportes", ("fifa", "realmadrid", "barça", "barca", "ufc", "snooker", "darts", "deportes", "sport")),
-    ("Noticias", ("actualidad", "cnn", "euronews", "news", "noticias")),
-    ("Documentales y Estilo", ("historia", "crimen", "true crime", "paranormal", "alien", "animales", "nature", "cocina", "diseño", "el mueble", "motor", "gasolina", "space", "cazasubastas", "ciudadanos", "vestido", "fiebre del jade")),
-    ("Comedia y Reality", ("comedia", "south park", "mtv", "gipsy", "alaska", "top model", "verguenza", "vergüenza", "catfish", "dating", "jerseys", "teen mom", "embarazada")),
-    ("Música", ("metal", "music", "música", "rock", "hits")),
+    ("Infantil y Anime", ("bob esponja", "barbie", "heidi", "icarly", "tortugas ninja", "pitufos", "junior", "monster high", "rugrats", "winx", "kids", "teen", "dragon ball", "caballeros del zodiaco", "lupin", "anime", "reino infantil", "érase una vez", "baby", "pocoyo", "caillou", "family", "supertoons", "ducktv", "pingu")),
+    ("Cine", ("cine", "películas", "peliculas", "sensacine", "thriller", "horror", "gore", "western", "zombies", "sci-fi", "psycho", "catástrofes", "romance", "acción", "accion", "drama", "grjngo", "mocro", "dark matter", "runtime", "cines verdi", "flou cine", "planet horror", "mytime")),
+    ("Deportes", ("fifa", "realmadrid", "barça", "barca", "ufc", "snooker", "darts", "deportes", "sport", "motorsport", "red bull", "world poker", "wpt", "billar", "tennis", "golf", "trace sport", "fuel tv", "hard knocks", "pbr", "glory")),
+    ("Noticias", ("actualidad", "cnn", "euronews", "news", "noticias", "bloomberg", "reuters", "france 24", "dw", "africanews", "ticker")),
+    ("Documentales y Estilo", ("historia", "crimen", "true crime", "paranormal", "alien", "animales", "nature", "cocina", "diseño", "el mueble", "motor", "gasolina", "space", "cazasubastas", "ciudadanos", "vestido", "fiebre del jade", "documental", "travel", "viajes", "fashion", "hola", "hello", "gusto", "tastemade", "bon appétit", "waterbear", "love nature", "wild")),
+    ("Comedia y Reality", ("comedia", "south park", "mtv", "gipsy", "alaska", "top model", "verguenza", "vergüenza", "catfish", "dating", "jerseys", "teen mom", "embarazada", "failarmy", "just for laughs", "people are awesome", "pet collective", "reality", "crimen e investigación")),
+    ("Música", ("metal", "music", "música", "rock", "hits", "qwest", "stingray", "clubbing", "deluxe", "trace urban", "trace latina", "vevo")),
 ]
 
 def detect_category(name, orig_extinf):
@@ -118,8 +131,8 @@ def strip_accents(text):
 
 def normalize_name(name):
     cleaned = re.sub(r"\s*\([^)]*\)|\s*\[[^\]]*\]", "", name)
-    cleaned = re.sub(r"^pluto\s*tv\s*", "", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"\s+de\s+pluto\s*tv$", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"^(pluto|rakuten)\s*tv\s*", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s+de\s+(pluto|rakuten)\s*tv$", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"^(el|la|los|las)\s+", "", cleaned, flags=re.IGNORECASE)
     cleaned = strip_accents(cleaned.lower())
     return re.sub(r"[^a-z0-9]", "", cleaned)
@@ -226,6 +239,10 @@ def build_numbered_epg(base_root, rip_root, channel_assignments, out_epg):
     base_channels = {ch.attrib.get("id", ""): ch for ch in base_root.findall("channel")}
     rip_channels = {ch.attrib.get("id", ""): ch for ch in rip_root.findall("channel")} if rip_root is not None else {}
 
+    now_utc = datetime.now(timezone.utc)
+    min_str = (now_utc - timedelta(hours=6)).strftime("%Y%m%d%H%M%S")
+    max_str = (now_utc + timedelta(hours=48)).strftime("%Y%m%d%H%M%S")
+
     old_to_epg_id = {}
     for ch_num, info in channel_assignments.items():
         old_cid = info["old_cid"]
@@ -245,20 +262,21 @@ def build_numbered_epg(base_root, rip_root, channel_assignments, out_epg):
     for prog in base_root.findall("programme"):
         key = ("base", prog.attrib.get("channel", ""))
         if key in old_to_epg_id:
-            prog.attrib["channel"] = old_to_epg_id[key]
-            new_root.append(prog)
+            start_t = prog.attrib.get("start", "")[:14]
+            if min_str <= start_t <= max_str:
+                new_prog = ET.fromstring(ET.tostring(prog, encoding="utf-8"))
+                new_prog.attrib["channel"] = old_to_epg_id[key]
+                new_root.append(new_prog)
 
     if rip_root is not None:
-        now_utc = datetime.now(timezone.utc)
-        min_str = (now_utc - timedelta(hours=6)).strftime("%Y%m%d%H%M%S")
-        max_str = (now_utc + timedelta(hours=48)).strftime("%Y%m%d%H%M%S")
         for prog in rip_root.findall("programme"):
             key = ("rip", prog.attrib.get("channel", ""))
             if key in old_to_epg_id:
                 start_t = prog.attrib.get("start", "")[:14]
                 if min_str <= start_t <= max_str:
-                    prog.attrib["channel"] = old_to_epg_id[key]
-                    new_root.append(prog)
+                    new_prog = ET.fromstring(ET.tostring(prog, encoding="utf-8"))
+                    new_prog.attrib["channel"] = old_to_epg_id[key]
+                    new_root.append(new_prog)
 
     xml_out = ET.tostring(new_root, encoding="utf-8", xml_declaration=True)
     with gzip.open(out_epg, "wb") as f:
@@ -270,6 +288,7 @@ def process_playlist(filename, cfg, blacklist, ripper_data):
 
     base_root, base_active, base_logos = parse_xml_gz(cfg.get("raw_epg"))
     rip_root, rip_active, rip_logos = ripper_data if cfg.get("use_ripper_fallback") else (None, {}, {})
+    prefix = cfg.get("id_prefix", "ch")
 
     output = [f'#EXTM3U url-tvg="{cfg["epg"]}" x-tvg-url="{cfg["epg"]}"']
     seen_names = set()
@@ -305,7 +324,7 @@ def process_playlist(filename, cfg, blacklist, ripper_data):
 
             ch_num = str(ch_counter)
             ch_counter += 1
-            epg_id = f"ch_{ch_num}"
+            epg_id = f"{prefix}_{ch_num}"
             category = detect_category(clean_name, extinf)
 
             match = lookup_value(clean_name, base_active)
@@ -328,7 +347,10 @@ def process_playlist(filename, cfg, blacklist, ripper_data):
                     "epg_id": epg_id,
                 }
 
-            final_logo = logo if logo else (match.get("logo", "") if match else "")
+            orig_logo_match = re.search(r'tvg-logo="([^"]*)"', extinf)
+            orig_logo = orig_logo_match.group(1) if orig_logo_match else ""
+            final_logo = logo if logo else (match.get("logo", "") if match else orig_logo)
+
             attrs = f' tvg-id="{epg_id}" tvg-name="{clean_name}" tvg-chno="{ch_num}" group-title="{category}"'
             if final_logo:
                 attrs += f' tvg-logo="{final_logo}"'
@@ -352,9 +374,6 @@ def process_playlist(filename, cfg, blacklist, ripper_data):
         except Exception as e:
             print(f"Error generando {out_epg}: {e}")
 
-    if cfg.get("raw_epg") and os.path.exists(cfg["raw_epg"]):
-        os.remove(cfg["raw_epg"])
-
 if __name__ == "__main__":
     download_file(EPG_URLS["es_pluto"], "raw_es_pluto.xml.gz")
     download_file(EPG_URLS["uk_pluto"], "raw_uk_pluto.xml.gz")
@@ -369,6 +388,7 @@ if __name__ == "__main__":
         except Exception as e:
             print(f"Error procesando {fname}: {e}")
 
-    if os.path.exists("raw_es_ripper.xml.gz"):
-        os.remove("raw_es_ripper.xml.gz")
+    for temp_file in ("raw_es_pluto.xml.gz", "raw_uk_pluto.xml.gz", "raw_es_ripper.xml.gz"):
+        if os.path.exists(temp_file):
+            os.remove(temp_file)
             
