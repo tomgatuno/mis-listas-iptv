@@ -53,9 +53,21 @@ LATAM_MARKERS = (
     "@latam", "@mexico", "@argentina", "(latam)", "[latam]"
 )
 
+# Alias habituales entre nombres de iptv-org y el XML oficial de Pluto TV
+ALIASES = {
+    "loscaballerosdelzodiaco": ["saintseiya", "caballerosdelzodiaco"],
+    "lastortugasninja": ["tortugasninja", "tmnt"],
+    "lafiebredejade": ["fiebredejade"],
+    "elreinoinfantil": ["reinoinfantil"],
+    "historiayvida": ["plutotvhistoriayvida"],
+    "losmisteriosdemurdoch": ["misteriosdemurdoch", "murdochmysteries"],
+    "asesinatosenmidsomer": ["midsomermurders"],
+}
+
 def normalize_name(name):
     cleaned = re.sub(r"\s*\([^)]*\)|\s*\[[^\]]*\]", "", name)
     cleaned = re.sub(r"^pluto\s*tv\s*", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"^(el|la|los|las)\s+", "", cleaned, flags=re.IGNORECASE)
     return re.sub(r"[^a-z0-9áéíóúüñ]", "", cleaned.lower())
 
 def download_epgs():
@@ -84,6 +96,21 @@ def build_channel_map(gz_path):
         return mapping
     except Exception:
         return {}
+
+def find_best_id(norm_name, epg_map):
+    if not norm_name or not epg_map:
+        return None
+    if norm_name in epg_map:
+        return epg_map[norm_name]
+    for alias in ALIASES.get(norm_name, []):
+        if alias in epg_map:
+            return epg_map[alias]
+    # Búsqueda por contención (mínimo 6 caracteres para evitar falsos positivos)
+    if len(norm_name) >= 6:
+        for xml_name, cid in epg_map.items():
+            if norm_name in xml_name or xml_name in norm_name:
+                return cid
+    return None
 
 def load_blacklist():
     try:
@@ -127,14 +154,14 @@ def clean_playlist(filename, cfg, blacklist):
             if base_name in seen_names:
                 continue
 
-            # Buscar el ID oficial de Pluto TV por el nombre real del canal
-            matched_id = epg_map.get(normalize_name(name))
+            matched_id = find_best_id(normalize_name(name), epg_map)
             if matched_id:
                 if 'tvg-id="' in extinf:
                     extinf = re.sub(r'tvg-id="[^"]*"', f'tvg-id="{matched_id}"', extinf)
                 else:
                     extinf = extinf.replace("#EXTINF:-1", f'#EXTINF:-1 tvg-id="{matched_id}"', 1)
             else:
+                # Si no está en es_pluto_epg.xml.gz, conservamos su tvg-id original para que lo resuelva epg.kanya.io
                 id_match = re.search(r'tvg-id="([^"]*)"', extinf)
                 tvg_id = id_match.group(1).strip() if id_match else ""
                 if tvg_id and tvg_id.lower() in seen_ids:
