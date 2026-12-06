@@ -76,8 +76,11 @@ def download_epgs():
         try:
             req = urllib.request.Request(url, headers=BROWSER_HEADERS)
             data = urllib.request.urlopen(req, timeout=30).read()
+            # Verificar que es un archivo gzip válido antes de sobrescribir
+            gzip.decompress(data)
             with open(out_file, "wb") as f:
                 f.write(data)
+            print(f"OK descargando {out_file} ({len(data)} bytes)")
         except Exception as e:
             print(f"Aviso descargando {out_file}: {e}")
 
@@ -89,23 +92,21 @@ def build_channel_map(gz_path):
             xml_bytes = gzip.decompress(f.read())
         root = ET.fromstring(xml_bytes)
         mapping = {}
-        raw_list = []
         for ch in root.findall("channel"):
             cid = ch.attrib.get("id", "")
+            icon_el = ch.find("icon")
+            logo = icon_el.attrib.get("src", "") if icon_el is not None else ""
             for dn in ch.findall("display-name"):
                 if dn.text and cid:
                     norm = normalize_name(dn.text)
-                    mapping[norm] = cid
-                    raw_list.append(f"{dn.text} -> {cid}")
-        print(f"=== CANALES EN {gz_path} ({len(raw_list)}) ===")
-        for item in sorted(raw_list):
-            print("  XML:", item)
+                    mapping[norm] = {"id": cid, "logo": logo}
+        print(f"[{gz_path}] Canales válidos en XML: {len(mapping)}")
         return mapping, list(mapping.keys())
     except Exception as e:
         print(f"Error leyendo {gz_path}: {e}")
         return {}, []
 
-def find_best_id(raw_name, epg_map, xml_keys):
+def find_best_match(raw_name, epg_map, xml_keys):
     norm = normalize_name(raw_name)
     if not norm or not epg_map:
         return None
@@ -145,7 +146,6 @@ def clean_playlist(filename, cfg, blacklist):
     output = [f'#EXTM3U x-tvg-url="{cfg["epg"]}"']
     seen_names = set()
     seen_urls = set()
-    unmatched = []
 
     i = 0
     while i < len(raw_lines):
@@ -172,15 +172,20 @@ def clean_playlist(filename, cfg, blacklist):
             if base_name in seen_names:
                 continue
 
-            matched_id = find_best_id(name, epg_map, xml_keys)
-            if matched_id:
+            match = find_best_match(name, epg_map, xml_keys)
+            if match:
+                cid = match["id"]
+                logo = match["logo"]
                 if 'tvg-id="' in extinf:
-                    extinf = re.sub(r'tvg-id="[^"]*"', f'tvg-id="{matched_id}"', extinf)
+                    extinf = re.sub(r'tvg-id="[^"]*"', f'tvg-id="{cid}"', extinf)
                 else:
-                    extinf = extinf.replace("#EXTINF:-1", f'#EXTINF:-1 tvg-id="{matched_id}"', 1)
-            elif epg_map:
-                unmatched.append(name)
-                extinf = re.sub(r'tvg-id="[^"]*"', 'tvg-id=""', extinf)
+                    extinf = extinf.replace("#EXTINF:-1", f'#EXTINF:-1 tvg-id="{cid}"', 1)
+
+                if logo:
+                    if 'tvg-logo="' in extinf:
+                        extinf = re.sub(r'tvg-logo="[^"]*"', f'tvg-logo="{logo}"', extinf)
+                    else:
+                        extinf = extinf.replace("#EXTINF:-1", f'#EXTINF:-1 tvg-logo="{logo}"', 1)
 
             seen_names.add(base_name)
             seen_urls.add(url)
@@ -188,11 +193,6 @@ def clean_playlist(filename, cfg, blacklist):
             output.append(url)
         else:
             i += 1
-
-    if unmatched:
-        print(f"=== SIN COINCIDENCIA EN {filename} ({len(unmatched)}) ===")
-        for u in unmatched:
-            print("  SIN EPG:", u)
 
     with open(filename, "w", encoding="utf-8") as f:
         f.write("\n".join(output) + "\n")
