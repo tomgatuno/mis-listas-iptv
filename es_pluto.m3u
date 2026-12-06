@@ -1,5 +1,5 @@
-#EXTM3U x-tvg-url="https://i.mjh.nz/PlutoTV/es.xml.gz"
-#EXTINF:-1 tvg-id="67517fae5534bb0008187997",Actualidad 360
+#EXTM3U x-tvg-url="https://i.mjh.nz/PlutoTV/es.xml.gz,https://i.mjh.nz/PlutoTV/all.xml.gz,https://epg.kanya.io/es/guide.xml.gz"
+#EXTINF:-1 tvg-id="Actualidad360.es@SD",Actualidad 360
 https://jmp2.uk/plu-67517fae5534bb0008187997.m3u8
 #EXTINF:-1 tvg-id="6812206e1b3e3be031a5c363",Águila Roja
 https://jmp2.uk/plu-6812206e1b3e3be031a5c363.m3u8
@@ -11,21 +11,21 @@ https://jmp2.uk/plu-69c51060ed1b1f1acb5092dc.m3u8
 https://jmp2.uk/plu-66d71f8ee5de930008016f83.m3u8
 #EXTINF:-1 tvg-id="686cd84603ad75cfd132d672",America's Next Top Model
 https://jmp2.uk/plu-686cd84603ad75cfd132d672.m3u8
-#EXTINF:-1 tvg-id="5f1acce7f17797000718f9be",Ana y los 7
+#EXTINF:-1 tvg-id="Anaylos7.us@Spain",Ana y los 7
 https://jmp2.uk/plu-5f1acce7f17797000718f9be.m3u8
-#EXTINF:-1 tvg-id="5f984f4a09e92d0007d74647",Archivos Forenses
+#EXTINF:-1 tvg-id="ArchivosForenses.us@Spain",Archivos Forenses
 https://jmp2.uk/plu-5f984f4a09e92d0007d74647.m3u8
 #EXTINF:-1 tvg-id="688892172928933015abe479",Barbie & Friends
 https://jmp2.uk/plu-688892172928933015abe479.m3u8
 #EXTINF:-1 tvg-id="60dafb9a0df1ba000758d37b",BBC Series
 https://jmp2.uk/plu-60dafb9a0df1ba000758d37b.m3u8
-#EXTINF:-1 tvg-id="5f1aca0b4e448e00075e7c5e",Bob Esponja (720p)
+#EXTINF:-1 tvg-id="BobEsponja.de@ES",Bob Esponja (720p)
 https://jmp2.uk/plu-5f1aca0b4e448e00075e7c5e.m3u8
 #EXTINF:-1 tvg-id="65dded6966eec80008947157",Call the Midwife
 https://jmp2.uk/plu-65dded6966eec80008947157.m3u8
 #EXTINF:-1 tvg-id="6335a6b6e6f7a600076e589e",Cazasubastas
 https://jmp2.uk/plu-6335a6b6e6f7a600076e589e.m3u8
-#EXTINF:-1 tvg-id="6231ede1be5b460007f91bc1",CBS News 24/7 (720p)
+#EXTINF:-1 tvg-id="CBSNews247.us@SD",CBS News 24/7 (720p)
 https://jmp2.uk/plu-6231ede1be5b460007f91bc1.m3u8
 #EXTINF:-1 tvg-id="66d71c656b63480008cf0427",Cherif
 https://jmp2.uk/plu-66d71c656b63480008cf0427.m3u8
@@ -33,55 +33,55 @@ https://jmp2.uk/plu-66d71c656b63480008cf0427.m3u8
 https://jmp2.uk/plu-622f42b831233300078658cc.m3u8
 #EXTINF:-1 tvg-id="66c45c0de7f5e80008b82005",CNN Headlines International
 https://jmp2.uk/plu-66c45c0de7f5e80008b82005.m3u8
-#EXTINF:-1 tvg-id="68de3db35fc0afe85de0b843",Comedia a lo bestia de Pluto TV
+#EXTINF:-1 tvg-id="ComediaalobestiadePlutoTV.de@ES",Comedia a lo bestia de Pluto TV
 https://jmp2.uk/plu-68de3db35fc0afe85de0b843.m3u8
-#EXTINF:-1 tvg-id="6554bd45aa9ffb00088e5589",COPS
+#EXTINF:-1 tvg-id="Cops.us@SD",COPS
 https://jmp2.uk/plu-6554bd45aa9ffb00088e5589.m3u8
-#EXTINF:-1 tvg-id="64ddcbb14c5ed80008fad416",Crimen & Historia (720p)
+#EXTINF:-1 tvg-id="CrimenHistoria.es@SD",Crimen & Historia (720p)
 https://jmp2.uk/plu-64ddcbb14c5ed80008fad416.m3u8
-#EXTINF:-1 tvg-id="5f1acd36779de70007a680d1",Curro Jiménez
+#EXTINF:-1 tvg-id="CurroJimenez.us@Spain",Curro Jiménez
 https://jmp2.uk/plu-5f1acd36779de70007a680d1.m3u8
-#EXTINF:-1 tvg-id="629a066860ef810008267b70",Detective Conan
+#EXTINF:-1 tvg-id="DetectiveConan.us@Spain",Detective Conan
 https://jmp2.uk/plu-629a066860ef810008267b70.m3u8
 #EXTINF:-1 tvg-id="685a996c7c4f2ad40cb4f276",Dragon Ball
 https://jmp2.uk/plu-685a996c7c4f2ad40cb4f276.m3u8
 #EXTINF:-1 tvg-id="68e8fd7c3ede4398bc69af93",Dragon Ball Z
 https://jmp2.uk/plu-68e8fd7c3ede4398bc69af93.m3u8
-#EXTINF:-1 tvg-id="60c343007bcabe0007242aa6",El Comisario
+#EXTINF:-1 tvg-id="ElComisario.us@Spain",El Comisario
 https://jmp2.uk/plu-60c343007bcabe0007242aa6.m3u8
 #EXTINF:-1 tvg-id="619b9f16b8fee4000832d447",El Detective Endeavour
 https://jmp2.uk/plu-619b9f16b8fee4000832d447.m3u8
-#EXTINF:-1 tvg-id="60e45687313c5f0007bc8e94",El encantador de perros
+#EXTINF:-1 tvg-id="Elencantadordeperros.us@Spain",El encantador de perros
 https://jmp2.uk/plu-60e45687313c5f0007bc8e94.m3u8
-#EXTINF:-1 tvg-id="690dd10a37b131228d76d5b1",El Mueble (720p)
+#EXTINF:-1 tvg-id="ElMueble.es@SD",El Mueble (720p)
 https://jmp2.uk/plu-690dd10a37b131228d76d5b1.m3u8
-#EXTINF:-1 tvg-id="6523f672a6c38300088cb807",El Reino Infantil
+#EXTINF:-1 tvg-id="PlutoTVElReinoInfantil.us@SD",El Reino Infantil
 https://jmp2.uk/plu-6523f672a6c38300088cb807.m3u8
 #EXTINF:-1 tvg-id="657868a7a620e30008fdbfeb",Embrujadas
 https://jmp2.uk/plu-657868a7a620e30008fdbfeb.m3u8
-#EXTINF:-1 tvg-id="60218baa464ef900073168c1",Empeños a lo bestia
+#EXTINF:-1 tvg-id="Empenosalobestia.us@Spain",Empeños a lo bestia
 https://jmp2.uk/plu-60218baa464ef900073168c1.m3u8
-#EXTINF:-1 tvg-id="61922be835f3910007fc58f6",En el punto de mira
+#EXTINF:-1 tvg-id="Enelpuntodemira.us@Spain",En el punto de mira
 https://jmp2.uk/plu-61922be835f3910007fc58f6.m3u8
 #EXTINF:-1 tvg-id="63c69c87808b740007599fe1",Érase una vez...
 https://jmp2.uk/plu-63c69c87808b740007599fe1.m3u8
-#EXTINF:-1 tvg-id="60d3583ef310610007fb02b1",Euronews Spanish (720p)
+#EXTINF:-1 tvg-id="EuronewsSpanish.fr@SD",Euronews Spanish (720p)
 https://jmp2.uk/plu-60d3583ef310610007fb02b1.m3u8
-#EXTINF:-1 tvg-id="5f1abf5fafb5ee0007d4d0ca",FailArmy (720p)
+#EXTINF:-1 tvg-id="FailArmy.us@US",FailArmy (720p)
 https://jmp2.uk/plu-5f1abf5fafb5ee0007d4d0ca.m3u8
-#EXTINF:-1 tvg-id="660c29f80cd4630008f1547c",FIFA+ (720p)
+#EXTINF:-1 tvg-id="FIFAPlus.uk@English",FIFA+ (720p)
 https://jmp2.uk/plu-660c29f80cd4630008f1547c.m3u8
 #EXTINF:-1 tvg-id="69c5100c3d2597380f0f6422",Gata salvaje
 https://jmp2.uk/plu-69c5100c3d2597380f0f6422.m3u8
 #EXTINF:-1 tvg-id="68779a09c691b3f0964127c6",Heidi
 https://jmp2.uk/plu-68779a09c691b3f0964127c6.m3u8
-#EXTINF:-1 tvg-id="67517f923a61d40008c451f0",Historia y Vida (720p)
+#EXTINF:-1 tvg-id="HistoriaYVida.es@SD",Historia y Vida (720p)
 https://jmp2.uk/plu-67517f923a61d40008c451f0.m3u8
 #EXTINF:-1 tvg-id="6181404ef48321000797bc41",iCarly
 https://jmp2.uk/plu-6181404ef48321000797bc41.m3u8
-#EXTINF:-1 tvg-id="61b9edc4a4ca6100070bb407",Ice Pilots
+#EXTINF:-1 tvg-id="IcePilots.us@Germany",Ice Pilots
 https://jmp2.uk/plu-61b9edc4a4ca6100070bb407.m3u8
-#EXTINF:-1 tvg-id="632c6df43d2bc5000751f621",Inazuma Eleven
+#EXTINF:-1 tvg-id="InazumaEleven.us@France",Inazuma Eleven
 https://jmp2.uk/plu-632c6df43d2bc5000751f621.m3u8
 #EXTINF:-1 tvg-id="65254e8d81f9420008342cee",La fiebre del Jade
 https://jmp2.uk/plu-65254e8d81f9420008342cee.m3u8
@@ -89,9 +89,9 @@ https://jmp2.uk/plu-65254e8d81f9420008342cee.m3u8
 https://jmp2.uk/plu-61373f1a12dd9f00077dcd6f.m3u8
 #EXTINF:-1 tvg-id="6964d2179ba4ac18051a18ce",Léo Mattéï: Brigada de protección
 https://jmp2.uk/plu-6964d2179ba4ac18051a18ce.m3u8
-#EXTINF:-1 tvg-id="5f1acbed25948a0007ffbe65",Los archivos del FBI
+#EXTINF:-1 tvg-id="LosarchivosdelFBI.us@Spain",Los archivos del FBI
 https://jmp2.uk/plu-5f1acbed25948a0007ffbe65.m3u8
-#EXTINF:-1 tvg-id="5f1aca8310a30e00074fab92",Los Asesinatos de Midsomer
+#EXTINF:-1 tvg-id="LosAsesinatosdeMidsomer.us@Spain",Los Asesinatos de Midsomer
 https://jmp2.uk/plu-5f1aca8310a30e00074fab92.m3u8
 #EXTINF:-1 tvg-id="680ba8c3a48b3ead0db701cc",Los caballeros del Zodiaco
 https://jmp2.uk/plu-680ba8c3a48b3ead0db701cc.m3u8
@@ -99,7 +99,7 @@ https://jmp2.uk/plu-680ba8c3a48b3ead0db701cc.m3u8
 https://jmp2.uk/plu-68adc3fdd8f7693ae347a63a.m3u8
 #EXTINF:-1 tvg-id="6682bd9b8768aa0008f25be5",Los misterios de Murdoch
 https://jmp2.uk/plu-6682bd9b8768aa0008f25be5.m3u8
-#EXTINF:-1 tvg-id="5f1acba0d1f6340007db8843",Los nuevos detectives
+#EXTINF:-1 tvg-id="PlutoTVLosnuevosdetectives.us@SD",Los nuevos detectives
 https://jmp2.uk/plu-5f1acba0d1f6340007db8843.m3u8
 #EXTINF:-1 tvg-id="68d27949793c71d988ca624c",Los Pitufos
 https://jmp2.uk/plu-68d27949793c71d988ca624c.m3u8
@@ -107,9 +107,9 @@ https://jmp2.uk/plu-68d27949793c71d988ca624c.m3u8
 https://jmp2.uk/plu-683457e5f59cc6a13212fce4.m3u8
 #EXTINF:-1 tvg-id="6888928eb52fb742416673d2",Mattel Junior
 https://jmp2.uk/plu-6888928eb52fb742416673d2.m3u8
-#EXTINF:-1 tvg-id="6578808014fbe400086e21bc",Medium
+#EXTINF:-1 tvg-id="Medium.de@ES",Medium
 https://jmp2.uk/plu-6578808014fbe400086e21bc.m3u8
-#EXTINF:-1 tvg-id="6245c03922d9d4000760d205",Melrose Place
+#EXTINF:-1 tvg-id="PlutoTVMelrosePlace.us@Spain",Melrose Place
 https://jmp2.uk/plu-6245c03922d9d4000760d205.m3u8
 #EXTINF:-1 tvg-id="683457aebbc703dfd45a89eb",Merlí
 https://jmp2.uk/plu-683457aebbc703dfd45a89eb.m3u8
@@ -123,103 +123,103 @@ https://jmp2.uk/plu-68e8fe3bcba140ddfe903677.m3u8
 https://jmp2.uk/plu-5f1ab3c7778230000735cf41.m3u8
 #EXTINF:-1 tvg-id="600169ec77e6f70008fa9cf0",MTV Dating (720p)
 https://jmp2.uk/plu-600169ec77e6f70008fa9cf0.m3u8
-#EXTINF:-1 tvg-id="5f98537a5a4341000733aefe",MTV Embarazada a los 16
+#EXTINF:-1 tvg-id="MTVEmbarazadaalos16.de@ES",MTV Embarazada a los 16
 https://jmp2.uk/plu-5f98537a5a4341000733aefe.m3u8
-#EXTINF:-1 tvg-id="62ac3d7dc23b400008ae5b5a",MTV Jerseys
+#EXTINF:-1 tvg-id="MTVJerseys.de@ES",MTV Jerseys
 https://jmp2.uk/plu-62ac3d7dc23b400008ae5b5a.m3u8
-#EXTINF:-1 tvg-id="5f1aadf373bed3000794d1d7",MTV Originals
+#EXTINF:-1 tvg-id="MTVOriginals.de@ES",MTV Originals
 https://jmp2.uk/plu-5f1aadf373bed3000794d1d7.m3u8
 #EXTINF:-1 tvg-id="6130d8dc943001000708548d",MTV Reality (720p)
 https://jmp2.uk/plu-6130d8dc943001000708548d.m3u8
 #EXTINF:-1 tvg-id="604f81a49ef73300070e554f",MTV Teen Mom (720p)
 https://jmp2.uk/plu-604f81a49ef73300070e554f.m3u8
-#EXTINF:-1 tvg-id="63eb9495a8b227000841bf64",MTV Vergüenza ajena (720p)
+#EXTINF:-1 tvg-id="MTVVerguenzaajena.de@ES",MTV Vergüenza ajena (720p)
 https://jmp2.uk/plu-63eb9495a8b227000841bf64.m3u8
-#EXTINF:-1 tvg-id="60dd6b1da79e4d0007309455",Nature Time (720p)
+#EXTINF:-1 tvg-id="NatureTime.ca@ES",Nature Time (720p)
 https://jmp2.uk/plu-60dd6b1da79e4d0007309455.m3u8
-#EXTINF:-1 tvg-id="680ba8992472a7200a183eb5",One Piece
+#EXTINF:-1 tvg-id="OnePiece.us@Spain",One Piece
 https://jmp2.uk/plu-680ba8992472a7200a183eb5.m3u8
 #EXTINF:-1 tvg-id="68d566603d3a9580eb461251",Paramount Network de Pluto TV
 https://jmp2.uk/plu-68d566603d3a9580eb461251.m3u8
-#EXTINF:-1 tvg-id="600ae6a78d801e0007117d21",Pluto TV Animales
+#EXTINF:-1 tvg-id="PlutoTVAnimales.de@ES",Pluto TV Animales
 https://jmp2.uk/plu-600ae6a78d801e0007117d21.m3u8
 #EXTINF:-1 tvg-id="608035b8d8705f0007260287",Pluto TV Anime
 https://jmp2.uk/plu-608035b8d8705f0007260287.m3u8
-#EXTINF:-1 tvg-id="645a309c5a0cd5000873f609",Pluto TV Catástrofes
+#EXTINF:-1 tvg-id="PlutoTVCatastrofes.de@ES",Pluto TV Catástrofes
 https://jmp2.uk/plu-645a309c5a0cd5000873f609.m3u8
 #EXTINF:-1 tvg-id="5f1ac2591dd8880007bb7d6d",Pluto TV Cine Acción
 https://jmp2.uk/plu-5f1ac2591dd8880007bb7d6d.m3u8
 #EXTINF:-1 tvg-id="61373bb45168fe000773eecd",Pluto TV Cine Clásico
 https://jmp2.uk/plu-61373bb45168fe000773eecd.m3u8
-#EXTINF:-1 tvg-id="5f1ac8099c49f600076579b2",Pluto TV Cine Comedia
+#EXTINF:-1 tvg-id="PlutoTVCineComedia.de@ES",Pluto TV Cine Comedia
 https://jmp2.uk/plu-5f1ac8099c49f600076579b2.m3u8
-#EXTINF:-1 tvg-id="60cc807324d60a0007708dc8",Pluto TV Cine de autor
+#EXTINF:-1 tvg-id="PlutoTVCinedeautor.de@ES",Pluto TV Cine de autor
 https://jmp2.uk/plu-60cc807324d60a0007708dc8.m3u8
 #EXTINF:-1 tvg-id="5f1ac947dcd00d0007937c08",Pluto TV Cine Drama
 https://jmp2.uk/plu-5f1ac947dcd00d0007937c08.m3u8
 #EXTINF:-1 tvg-id="5f1ac1f1b66c76000790ef27",Pluto TV Cine Estelar
 https://jmp2.uk/plu-5f1ac1f1b66c76000790ef27.m3u8
-#EXTINF:-1 tvg-id="5f1ac9a2d3611d0007a844bb",Pluto TV Cine Romántico
+#EXTINF:-1 tvg-id="PlutoTVCineRomantico.de@ES",Pluto TV Cine Romántico
 https://jmp2.uk/plu-5f1ac9a2d3611d0007a844bb.m3u8
-#EXTINF:-1 tvg-id="5f1acdaa8ba90f0007d5e760",Pluto TV Cocina
+#EXTINF:-1 tvg-id="PlutoTVCocina.de@ES",Pluto TV Cocina
 https://jmp2.uk/plu-5f1acdaa8ba90f0007d5e760.m3u8
-#EXTINF:-1 tvg-id="5f1abce155a03d0007718834",Pluto TV Comedia made in Spain
+#EXTINF:-1 tvg-id="PlutoTVComediamadeinSpain.de@ES",Pluto TV Comedia made in Spain
 https://jmp2.uk/plu-5f1abce155a03d0007718834.m3u8
-#EXTINF:-1 tvg-id="655b5d865812e80008843bd1",Pluto TV Comedias Románticas
+#EXTINF:-1 tvg-id="PlutoTVComediasRomanticas.de@ES",Pluto TV Comedias Románticas
 https://jmp2.uk/plu-655b5d865812e80008843bd1.m3u8
-#EXTINF:-1 tvg-id="64db2e0835425100080f2f5a",Pluto TV Diseño
+#EXTINF:-1 tvg-id="PlutoTVDiseno.de@ES",Pluto TV Diseño
 https://jmp2.uk/plu-64db2e0835425100080f2f5a.m3u8
-#EXTINF:-1 tvg-id="65bd0f53dc10a40008e68b96",Pluto TV Gasolina
+#EXTINF:-1 tvg-id="PlutoTVGasolina.de@ES",Pluto TV Gasolina
 https://jmp2.uk/plu-65bd0f53dc10a40008e68b96.m3u8
-#EXTINF:-1 tvg-id="66b0dfa1d512590008bfa7fd",Pluto TV Gore & Slasher
+#EXTINF:-1 tvg-id="PlutoTVGoreSlasher.de@ES",Pluto TV Gore & Slasher
 https://jmp2.uk/plu-66b0dfa1d512590008bfa7fd.m3u8
-#EXTINF:-1 tvg-id="61cd7b49543066000713b620",Pluto TV Historia (720p)
+#EXTINF:-1 tvg-id="PlutoTVHistoria.de@ES",Pluto TV Historia (720p)
 https://jmp2.uk/plu-61cd7b49543066000713b620.m3u8
 #EXTINF:-1 tvg-id="6267d4d1fb694f0007a6af0e",Pluto TV Horror
 https://jmp2.uk/plu-6267d4d1fb694f0007a6af0e.m3u8
-#EXTINF:-1 tvg-id="68adc697116b783a33f99e6c",Pluto TV Impacto
+#EXTINF:-1 tvg-id="PlutoTVImpacto.de@ES",Pluto TV Impacto
 https://jmp2.uk/plu-68adc697116b783a33f99e6c.m3u8
-#EXTINF:-1 tvg-id="654a35ce346f420008d5c36e",Pluto TV Invasión Alien
+#EXTINF:-1 tvg-id="PlutoTVInvasionAlien.de@ES",Pluto TV Invasión Alien
 https://jmp2.uk/plu-654a35ce346f420008d5c36e.m3u8
 #EXTINF:-1 tvg-id="5f1aa9bcd8160700076d45d1",Pluto TV Junior (720p)
 https://jmp2.uk/plu-5f1aa9bcd8160700076d45d1.m3u8
-#EXTINF:-1 tvg-id="6475bfec536e0c0008858e9f",Pluto TV K-Drama
+#EXTINF:-1 tvg-id="PlutoTVKDrama.de@ES",Pluto TV K-Drama
 https://jmp2.uk/plu-6475bfec536e0c0008858e9f.m3u8
-#EXTINF:-1 tvg-id="609e7e423e9173000706a681",Pluto TV Kids Classics (720p)
+#EXTINF:-1 tvg-id="PlutoTVKidsClassics.de@ES",Pluto TV Kids Classics (720p)
 https://jmp2.uk/plu-609e7e423e9173000706a681.m3u8
 #EXTINF:-1 tvg-id="5f1aab1d29b39600073e243f",Pluto TV Kids Spain (720p)
 https://jmp2.uk/plu-5f1aab1d29b39600073e243f.m3u8
-#EXTINF:-1 tvg-id="6080345ebb49b90007ce0baf",Pluto TV Motor
+#EXTINF:-1 tvg-id="PlutoTVMotor.de@ES",Pluto TV Motor
 https://jmp2.uk/plu-6080345ebb49b90007ce0baf.m3u8
 #EXTINF:-1 tvg-id="612ce5214bb5790007ad3016",Pluto TV Paranormal
 https://jmp2.uk/plu-612ce5214bb5790007ad3016.m3u8
-#EXTINF:-1 tvg-id="65ce480a78df2200131c597b",Pluto TV Psycho
+#EXTINF:-1 tvg-id="PlutoTVPsycho.de@ES",Pluto TV Psycho
 https://jmp2.uk/plu-65ce480a78df2200131c597b.m3u8
 #EXTINF:-1 tvg-id="5f6a38eaa5b68b0007a00e7a",Pluto TV Sci-Fi
 https://jmp2.uk/plu-5f6a38eaa5b68b0007a00e7a.m3u8
-#EXTINF:-1 tvg-id="65cf6ab58145cb0008129ca8",Pluto TV Series criminales
+#EXTINF:-1 tvg-id="PlutoTVSeriescriminales.de@ES",Pluto TV Series criminales
 https://jmp2.uk/plu-65cf6ab58145cb0008129ca8.m3u8
 #EXTINF:-1 tvg-id="65ddec1ef7f0af0008be4b65",Pluto TV Series Sci-Fi
 https://jmp2.uk/plu-65ddec1ef7f0af0008be4b65.m3u8
 #EXTINF:-1 tvg-id="69148c470155f9b136b5d856",Pluto TV Snooker 900 (720p)
 https://jmp2.uk/plu-69148c470155f9b136b5d856.m3u8
-#EXTINF:-1 tvg-id="63eb944dc111bc0008fe7021",Pluto TV Teen (720p)
+#EXTINF:-1 tvg-id="PlutoTVTeen.de@ES",Pluto TV Teen (720p)
 https://jmp2.uk/plu-63eb944dc111bc0008fe7021.m3u8
-#EXTINF:-1 tvg-id="662a69daa0a74e00087a1c72",Pluto TV Telenovelas Clásicas
+#EXTINF:-1 tvg-id="PlutoTVTelenovelasClasicas.de@ES",Pluto TV Telenovelas Clásicas
 https://jmp2.uk/plu-662a69daa0a74e00087a1c72.m3u8
 #EXTINF:-1 tvg-id="5f1ac8a87cd38d000745d7cf",Pluto TV Thrillers
 https://jmp2.uk/plu-5f1ac8a87cd38d000745d7cf.m3u8
 #EXTINF:-1 tvg-id="64a3f200f238ce0008d47247",Pluto TV True Crime
 https://jmp2.uk/plu-64a3f200f238ce0008d47247.m3u8
-#EXTINF:-1 tvg-id="6385e82900ab2e000768a058",Pluto TV Western
+#EXTINF:-1 tvg-id="PlutoTVWestern.de@ES",Pluto TV Western
 https://jmp2.uk/plu-6385e82900ab2e000768a058.m3u8
-#EXTINF:-1 tvg-id="65786888b228b7000843ad9a",Pluto TV Zombies
+#EXTINF:-1 tvg-id="PlutoTVZombies.de@ES",Pluto TV Zombies
 https://jmp2.uk/plu-65786888b228b7000843ad9a.m3u8
 #EXTINF:-1 tvg-id="6304f530440dc90007f514d3",Poirot & Miss Marple
 https://jmp2.uk/plu-6304f530440dc90007f514d3.m3u8
 #EXTINF:-1 tvg-id="65dded9a0d456100081417ae",Primeval
 https://jmp2.uk/plu-65dded9a0d456100081417ae.m3u8
-#EXTINF:-1 tvg-id="696e02423b9ce349c90edef9",Rally TV (720p)
+#EXTINF:-1 tvg-id="RallyTV.us@SD",Rally TV (720p)
 https://jmp2.uk/plu-696e02423b9ce349c90edef9.m3u8
 #EXTINF:-1 tvg-id="65f96cd34e01740008ef1c97",Realmadrid TV (720p)
 https://jmp2.uk/plu-65f96cd34e01740008ef1c97.m3u8
@@ -227,33 +227,33 @@ https://jmp2.uk/plu-65f96cd34e01740008ef1c97.m3u8
 https://jmp2.uk/plu-6745f0643a61d40008a61510.m3u8
 #EXTINF:-1 tvg-id="610c09219fc0430007a3fce6",Rugrats
 https://jmp2.uk/plu-610c09219fc0430007a3fce6.m3u8
-#EXTINF:-1 tvg-id="6086d3f420fc8500075f8dbf",Runtime (720p)
+#EXTINF:-1 tvg-id="Runtime.us@SD",Runtime (720p)
 https://jmp2.uk/plu-6086d3f420fc8500075f8dbf.m3u8
-#EXTINF:-1 tvg-id="676e7b4a4bd636000819c6a7",SensaCine TV x Pluto
+#EXTINF:-1 tvg-id="SensaCineTVxPluto.de@ES",SensaCine TV x Pluto
 https://jmp2.uk/plu-676e7b4a4bd636000819c6a7.m3u8
 #EXTINF:-1 tvg-id="6578836cdfed030008ce5bdb",Sí quiero ese vestido
 https://jmp2.uk/plu-6578836cdfed030008ce5bdb.m3u8
 #EXTINF:-1 tvg-id="628751bb7154a40007168843",South Park
 https://jmp2.uk/plu-628751bb7154a40007168843.m3u8
-#EXTINF:-1 tvg-id="63d7a8e5a9957100086bfc23",South Park Versión Original
+#EXTINF:-1 tvg-id="SouthParkVersionOriginal.de@ES",South Park Versión Original
 https://jmp2.uk/plu-63d7a8e5a9957100086bfc23.m3u8
-#EXTINF:-1 tvg-id="69b3db5d61e8e298254c7108",Space Live
+#EXTINF:-1 tvg-id="SpaceLivepoweredbysen.uk@SD",Space Live
 https://jmp2.uk/plu-69b3db5d61e8e298254c7108.m3u8
-#EXTINF:-1 tvg-id="6793ac47f5c74bff95d18a99",TOP BARÇA
+#EXTINF:-1 tvg-id="TOPBarca.pl@SD",TOP BARÇA
 https://jmp2.uk/plu-6793ac47f5c74bff95d18a99.m3u8
-#EXTINF:-1 tvg-id="60d356a534f63f000850cdd7",Top Gear
+#EXTINF:-1 tvg-id="TopGear.uk@SD",Top Gear
 https://jmp2.uk/plu-60d356a534f63f000850cdd7.m3u8
 #EXTINF:-1 tvg-id="67921b873de7c8cf94233f52",UFC
 https://jmp2.uk/plu-67921b873de7c8cf94233f52.m3u8
-#EXTINF:-1 tvg-id="61bb2814ac085a00074309a6",Unidad de investigación
+#EXTINF:-1 tvg-id="Unidaddeinvestigacion.us@Spain",Unidad de investigación
 https://jmp2.uk/plu-61bb2814ac085a00074309a6.m3u8
-#EXTINF:-1 tvg-id="5f28009b150b2500077766b8",Vaya semanita
+#EXTINF:-1 tvg-id="Vayasemanita.us@Spain",Vaya semanita
 https://jmp2.uk/plu-5f28009b150b2500077766b8.m3u8
 #EXTINF:-1 tvg-id="62568a94ed1f380007b0211f",Winx Club
 https://jmp2.uk/plu-62568a94ed1f380007b0211f.m3u8
-#EXTINF:-1 tvg-id="604f8125c6669b00077f7699",Wipeout
+#EXTINF:-1 tvg-id="PlutoTVWipeout.us@SD",Wipeout
 https://jmp2.uk/plu-604f8125c6669b00077f7699.m3u8
-#EXTINF:-1 tvg-id="6080381ab7c9ea00074ec64c",World Poker Tour
+#EXTINF:-1 tvg-id="WorldPokerTour.us@US",World Poker Tour
 https://jmp2.uk/plu-6080381ab7c9ea00074ec64c.m3u8
-#EXTINF:-1 tvg-id="63eb96754e83e70008ab8941",Yu-Gi-Oh!
+#EXTINF:-1 tvg-id="YuGiOh.us@SD",Yu-Gi-Oh!
 https://jmp2.uk/plu-63eb96754e83e70008ab8941.m3u8
