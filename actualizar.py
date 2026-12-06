@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta, timezone
 import difflib
 import gzip
 import os
@@ -176,6 +177,31 @@ def load_blacklist():
     except FileNotFoundError:
         return []
 
+def merge_extra_epg(base_root, rip_root, extra_cids, out_epg):
+    if extra_cids and rip_root is not None:
+        now_utc = datetime.now(timezone.utc)
+        min_str = (now_utc - timedelta(hours=6)).strftime("%Y%m%d%H%M%S")
+        max_str = (now_utc + timedelta(hours=48)).strftime("%Y%m%d%H%M%S")
+
+        existing_cids = {ch.attrib.get("id", "") for ch in base_root.findall("channel")}
+        for ch in rip_root.findall("channel"):
+            cid = ch.attrib.get("id", "")
+            if cid in extra_cids and cid not in existing_cids:
+                base_root.append(ch)
+
+        added_progs = 0
+        for prog in rip_root.findall("programme"):
+            if prog.attrib.get("channel", "") in extra_cids:
+                start_t = prog.attrib.get("start", "")[:14]
+                if min_str <= start_t <= max_str:
+                    base_root.append(prog)
+                    added_progs += 1
+        print(f"[{out_epg}] Rellenados {len(extra_cids)} canales ({added_progs} programas) desde epg_ripper_ES1")
+
+    xml_out = ET.tostring(base_root, encoding="utf-8", xml_declaration=True)
+    with gzip.open(out_epg, "wb") as f:
+        f.write(xml_out)
+
 def process_playlist(filename, cfg, blacklist, ripper_data):
     req = urllib.request.Request(cfg["url"], headers=BROWSER_HEADERS)
     raw_lines = urllib.request.urlopen(req, timeout=30).read().decode("utf-8").splitlines()
@@ -255,20 +281,10 @@ def process_playlist(filename, cfg, blacklist, ripper_data):
 
     out_epg = cfg.get("out_epg")
     if out_epg and base_root is not None:
-        if extra_cids_needed and rip_root is not None:
-            existing_cids = {ch.attrib.get("id", "") for ch in base_root.findall("channel")}
-            for ch in rip_root.findall("channel"):
-                cid = ch.attrib.get("id", "")
-                if cid in extra_cids_needed and cid not in existing_cids:
-                    base_root.append(ch)
-            for prog in rip_root.findall("programme"):
-                if prog.attrib.get("channel", "") in extra_cids_needed:
-                    base_root.append(prog)
-            print(f"[{out_epg}] Rellenados {len(extra_cids_needed)} canales con programas desde epg_ripper_ES1")
-
-        xml_out = ET.tostring(base_root, encoding="utf-8", xml_declaration=True)
-        with gzip.open(out_epg, "wb") as f:
-            f.write(xml_out)
+        try:
+            merge_extra_epg(base_root, rip_root, extra_cids_needed, out_epg)
+        except Exception as e:
+            print(f"Error generando {out_epg}: {e}")
 
     if cfg.get("raw_epg") and os.path.exists(cfg["raw_epg"]):
         os.remove(cfg["raw_epg"])
@@ -282,42 +298,11 @@ if __name__ == "__main__":
     bl = load_blacklist()
 
     for fname, config in SOURCES.items():
-        process_playlist(fname, config, bl, ripper_data)
+        try:
+            process_playlist(fname, config, bl, ripper_data)
+        except Exception as e:
+            print(f"Error procesando {fname}: {e}")
 
     if os.path.exists("raw_es_ripper.xml.gz"):
         os.remove("raw_es_ripper.xml.gz")
-               if cid in extra_cids_needed and cid not in existing_cids:
-                    base_root.append(ch)
-            for prog in rip_root.findall("programme"):
-                if prog.attrib.get("channel", "") in extra_cids_needed:
-                    base_root.append(prog)
-            print(f"[{out_epg}] Rellenados {len(extra_cids_needed)} canales con programas desde epg_ripper_ES1")
-
-        xml_out = ET.tostring(base_root, encoding="utf-8", xml_declaration=True)
-        with gzip.open(out_epg, "wb") as f:
-            f.write(xml_out)
-
-    if cfg.get("raw_epg") and os.path.exists(cfg["raw_epg"]):
-        os.remove(cfg["raw_epg"])
-
-if __name__ == "__main__":
-    download_file(EPG_URLS["es_pluto"], "raw_es_pluto.xml.gz")
-    download_file(EPG_URLS["uk_pluto"], "raw_uk_pluto.xml.gz")
-    download_file(EPG_URLS["es_ripper"], "raw_es_ripper.xml.gz")
-
-    ripper_data = parse_xml_gz("raw_es_ripper.xml.gz")
-    bl = load_blacklist()
-
-    for fname, config in SOURCES.items():
-        process_playlist(fname, config, bl, ripper_data)
-
-    if os.path.exists("raw_es_ripper.xml.gz"):
-        os.remove("raw_es_ripper.xml.gz")
-_xml_gz("raw_es_ripper.xml.gz")
-    bl = load_blacklist()
-
-    for fname, config in SOURCES.items():
-        process_playlist(fname, config, bl, ripper_data)
-
-    if os.path.exists("raw_es_ripper.xml.gz"):
-        os.remove("raw_es_ripper.xml.gz")
+        
