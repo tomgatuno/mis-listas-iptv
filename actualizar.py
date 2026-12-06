@@ -3,24 +3,24 @@ import urllib.request
 
 SOURCES = {
     "es_pluto.m3u": {
-        "url": "https://i.mjh.nz/PlutoTV/es.m3u8",
-        "epg": "https://i.mjh.nz/PlutoTV/es.xml.gz",
+        "url": "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/es.m3u8",
+        "epg": "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/es.xml.gz",
     },
     "es_rakuten.m3u": {
         "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/es_rakuten.m3u",
         "epg": "https://epg.kanya.io/es/guide.xml.gz",
     },
     "uk_pluto.m3u": {
-        "url": "https://i.mjh.nz/PlutoTV/gb.m3u8",
-        "epg": "https://i.mjh.nz/PlutoTV/gb.xml.gz",
+        "url": "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/gb.m3u8",
+        "epg": "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/gb.xml.gz",
     },
     "uk_rakuten.m3u": {
         "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/uk_rakuten.m3u",
         "epg": "https://epg.kanya.io/uk/guide.xml.gz",
     },
     "uk_samsung.m3u": {
-        "url": "https://i.mjh.nz/SamsungTVPlus/gb.m3u8",
-        "epg": "https://i.mjh.nz/SamsungTVPlus/gb.xml.gz",
+        "url": "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/SamsungTVPlus/gb.m3u8",
+        "epg": "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/SamsungTVPlus/gb.xml.gz",
     },
 }
 
@@ -44,8 +44,13 @@ def clean_playlist(filename, cfg, blacklist):
         line = raw_lines[i].strip()
         if line.startswith("#EXTINF"):
             extinf = line
-            url = raw_lines[i + 1].strip() if i + 1 < len(raw_lines) else ""
-            i += 2
+            extra_tags = []
+            j = i + 1
+            while j < len(raw_lines) and raw_lines[j].strip().startswith("#"):
+                extra_tags.append(raw_lines[j].strip())
+                j += 1
+            url = raw_lines[j].strip() if j < len(raw_lines) else ""
+            i = j + 1
 
             if not url or url in seen_urls:
                 continue
@@ -62,6 +67,7 @@ def clean_playlist(filename, cfg, blacklist):
             seen_names.add(base_name)
             seen_urls.add(url)
             output.append(extinf)
+            output.extend(extra_tags)
             output.append(url)
         else:
             i += 1
