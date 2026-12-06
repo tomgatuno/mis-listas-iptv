@@ -100,6 +100,7 @@ def download_file(url, dest_path):
         gzip.decompress(data)
         with open(dest_path, "wb") as f:
             f.write(data)
+        print(f"OK descargando {dest_path} ({len(data)} bytes)")
         return True
     except Exception as e:
         print(f"Aviso descargando {dest_path}: {e}")
@@ -113,7 +114,6 @@ def parse_xml_gz(gz_path):
             xml_bytes = gzip.decompress(f.read())
         root = ET.fromstring(xml_bytes)
 
-        # Contar cuántos programas reales tiene cada channel id
         prog_counts = {}
         for p in root.findall("programme"):
             cid = p.attrib.get("channel", "")
@@ -132,17 +132,17 @@ def parse_xml_gz(gz_path):
                     norm = normalize_name(dn.text)
                     if logo and norm not in logo_map:
                         logo_map[norm] = logo
-                    # SOLO indexar en active_map los canales que realmente tienen programas (> 0)
                     if count > 0:
                         if norm not in active_map or count > active_map[norm]["count"]:
                             active_map[norm] = {"id": cid, "logo": logo, "count": count}
 
+        print(f"[{gz_path}] Canales con programas activos: {len(active_map)}")
         return root, active_map, logo_map
     except Exception as e:
         print(f"Error leyendo {gz_path}: {e}")
         return None, {}, {}
 
-def find_best_in_map(raw_name, target_map):
+def lookup_value(raw_name, target_map):
     norm = normalize_name(raw_name)
     if not norm or not target_map:
         return None
@@ -213,22 +213,20 @@ def process_playlist(filename, cfg, blacklist, ripper_data):
             if base_name in seen_names:
                 continue
 
-            # 1. Buscar primero entre los canales CON PROGRAMAS de es.xml.gz
-            match = find_best_in_map(name, base_active)
-            logo = find_best_in_map(name, base_logos)
+            match = lookup_value(name, base_active)
+            logo = lookup_value(name, base_logos)
 
-            # 2. Si no tiene programas en es.xml.gz, buscar entre los canales CON PROGRAMAS de epg_ripper_ES1.xml.gz
             if not match and rip_active:
-                fb = find_best_in_map(name, rip_active)
+                fb = lookup_value(name, rip_active)
                 if fb:
                     match = fb
                     extra_cids_needed.add(fb["id"])
                     if not logo:
-                        logo = find_best_in_map(name, rip_logos)
+                        logo = lookup_value(name, rip_logos)
 
             if match:
                 cid = match["id"]
-                final_logo = logo or match.get("logo", "")
+                final_logo = logo if logo else match.get("logo", "")
                 if 'tvg-id="' in extinf:
                     extinf = re.sub(r'tvg-id="[^"]*"', f'tvg-id="{cid}"', extinf)
                 else:
@@ -262,6 +260,33 @@ def process_playlist(filename, cfg, blacklist, ripper_data):
             for ch in rip_root.findall("channel"):
                 cid = ch.attrib.get("id", "")
                 if cid in extra_cids_needed and cid not in existing_cids:
+                    base_root.append(ch)
+            for prog in rip_root.findall("programme"):
+                if prog.attrib.get("channel", "") in extra_cids_needed:
+                    base_root.append(prog)
+            print(f"[{out_epg}] Rellenados {len(extra_cids_needed)} canales con programas desde epg_ripper_ES1")
+
+        xml_out = ET.tostring(base_root, encoding="utf-8", xml_declaration=True)
+        with gzip.open(out_epg, "wb") as f:
+            f.write(xml_out)
+
+    if cfg.get("raw_epg") and os.path.exists(cfg["raw_epg"]):
+        os.remove(cfg["raw_epg"])
+
+if __name__ == "__main__":
+    download_file(EPG_URLS["es_pluto"], "raw_es_pluto.xml.gz")
+    download_file(EPG_URLS["uk_pluto"], "raw_uk_pluto.xml.gz")
+    download_file(EPG_URLS["es_ripper"], "raw_es_ripper.xml.gz")
+
+    ripper_data = parse_xml_gz("raw_es_ripper.xml.gz")
+    bl = load_blacklist()
+
+    for fname, config in SOURCES.items():
+        process_playlist(fname, config, bl, ripper_data)
+
+    if os.path.exists("raw_es_ripper.xml.gz"):
+        os.remove("raw_es_ripper.xml.gz")
+               if cid in extra_cids_needed and cid not in existing_cids:
                     base_root.append(ch)
             for prog in rip_root.findall("programme"):
                 if prog.attrib.get("channel", "") in extra_cids_needed:
