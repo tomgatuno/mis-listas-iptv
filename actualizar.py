@@ -1,43 +1,89 @@
+import gzip
 import re
 import urllib.request
+import xml.etree.ElementTree as ET
+
+BROWSER_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "Accept": "*/*",
+    "Accept-Language": "es-ES,es;q=0.9,en;q=0.8",
+    "Referer": "https://i.mjh.nz/",
+}
+
+EPG_MIRRORS = {
+    "es_pluto_epg.xml.gz": "https://i.mjh.nz/PlutoTV/es.xml.gz",
+    "uk_pluto_epg.xml.gz": "https://i.mjh.nz/PlutoTV/gb.xml.gz",
+}
 
 SOURCES = {
     "es_pluto.m3u": {
         "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/es_pluto.m3u",
-        "epg": "https://epg.kanya.io/es/guide.xml.gz",
-        "pluto": True,
-        "only_spain": True,
+        "epg": "https://raw.githubusercontent.com/tomgatuno/mis-listas-iptv/main/es_pluto_epg.xml.gz,https://epg.kanya.io/es/guide.xml.gz",
+        "local_epg": "es_pluto_epg.xml.gz",
+        "filter_latam": True,
     },
     "es_rakuten.m3u": {
         "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/es_rakuten.m3u",
         "epg": "https://epg.kanya.io/es/guide.xml.gz",
-        "pluto": False,
-        "only_spain": True,
+        "local_epg": None,
+        "filter_latam": True,
     },
     "uk_pluto.m3u": {
         "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/uk_pluto.m3u",
-        "epg": "https://epg.kanya.io/uk/guide.xml.gz",
-        "pluto": True,
-        "only_spain": False,
+        "epg": "https://raw.githubusercontent.com/tomgatuno/mis-listas-iptv/main/uk_pluto_epg.xml.gz,https://epg.kanya.io/uk/guide.xml.gz",
+        "local_epg": "uk_pluto_epg.xml.gz",
+        "filter_latam": False,
     },
     "uk_rakuten.m3u": {
         "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/uk_rakuten.m3u",
         "epg": "https://epg.kanya.io/uk/guide.xml.gz",
-        "pluto": False,
-        "only_spain": False,
+        "local_epg": None,
+        "filter_latam": False,
     },
     "uk_samsung.m3u": {
         "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/uk_samsung.m3u",
         "epg": "https://epg.kanya.io/uk/guide.xml.gz",
-        "pluto": False,
-        "only_spain": False,
+        "local_epg": None,
+        "filter_latam": False,
     },
 }
 
-LATAM_US_MARKERS = (
-    ".us@", ".mx@", ".ar@", ".cl@", ".co@", ".pe@", ".ve@", ".ec@", ".uy@", ".br@",
-    "@us", "@latam", "@mexico", "@argentina", "(latam)", "[latam]"
+LATAM_MARKERS = (
+    ".mx@", ".ar@", ".cl@", ".co@", ".pe@", ".ve@", ".ec@", ".uy@", ".br@", ".us@",
+    "@latam", "@mexico", "@argentina", "(latam)", "[latam]"
 )
+
+def normalize_name(name):
+    cleaned = re.sub(r"\s*\([^)]*\)|\s*\[[^\]]*\]", "", name)
+    cleaned = re.sub(r"^pluto\s*tv\s*", "", cleaned, flags=re.IGNORECASE)
+    return re.sub(r"[^a-z0-9áéíóúüñ]", "", cleaned.lower())
+
+def download_epgs():
+    for out_file, url in EPG_MIRRORS.items():
+        try:
+            req = urllib.request.Request(url, headers=BROWSER_HEADERS)
+            data = urllib.request.urlopen(req, timeout=30).read()
+            with open(out_file, "wb") as f:
+                f.write(data)
+        except Exception as e:
+            print(f"Aviso descargando {out_file}: {e}")
+
+def build_channel_map(gz_path):
+    if not gz_path:
+        return {}
+    try:
+        with open(gz_path, "rb") as f:
+            xml_bytes = gzip.decompress(f.read())
+        root = ET.fromstring(xml_bytes)
+        mapping = {}
+        for ch in root.findall("channel"):
+            cid = ch.attrib.get("id", "")
+            for dn in ch.findall("display-name"):
+                if dn.text and cid:
+                    mapping[normalize_name(dn.text)] = cid
+        return mapping
+    except Exception:
+        return {}
 
 def load_blacklist():
     try:
@@ -47,12 +93,14 @@ def load_blacklist():
         return []
 
 def clean_playlist(filename, cfg, blacklist):
-    req = urllib.request.Request(cfg["url"], headers={"User-Agent": "Mozilla/5.0"})
+    req = urllib.request.Request(cfg["url"], headers=BROWSER_HEADERS)
     raw_lines = urllib.request.urlopen(req, timeout=30).read().decode("utf-8").splitlines()
+    epg_map = build_channel_map(cfg.get("local_epg"))
 
     output = [f'#EXTM3U x-tvg-url="{cfg["epg"]}"']
     seen_names = set()
     seen_urls = set()
+    seen_ids = set()
 
     i = 0
     while i < len(raw_lines):
@@ -69,8 +117,8 @@ def clean_playlist(filename, cfg, blacklist):
             name = extinf.split(",")[-1].strip()
             base_name = re.sub(r"\s*\([^)]*\)|\s*\[[^\]]*\]", "", name).strip().lower()
 
-            if cfg.get("only_spain"):
-                if any(marker in extinf_lower for marker in LATAM_US_MARKERS):
+            if cfg.get("filter_latam"):
+                if any(marker in extinf_lower for marker in LATAM_MARKERS):
                     continue
 
             if any(b in name.lower() or b in extinf_lower for b in blacklist):
@@ -79,10 +127,20 @@ def clean_playlist(filename, cfg, blacklist):
             if base_name in seen_names:
                 continue
 
-            if cfg["pluto"] and 'tvg-id=""' in extinf:
-                match = re.search(r"plu-([a-f0-9]+)\.m3u8", url)
-                if match:
-                    extinf = extinf.replace('tvg-id=""', f'tvg-id="{match.group(1)}"', 1)
+            # Buscar el ID oficial de Pluto TV por el nombre real del canal
+            matched_id = epg_map.get(normalize_name(name))
+            if matched_id:
+                if 'tvg-id="' in extinf:
+                    extinf = re.sub(r'tvg-id="[^"]*"', f'tvg-id="{matched_id}"', extinf)
+                else:
+                    extinf = extinf.replace("#EXTINF:-1", f'#EXTINF:-1 tvg-id="{matched_id}"', 1)
+            else:
+                id_match = re.search(r'tvg-id="([^"]*)"', extinf)
+                tvg_id = id_match.group(1).strip() if id_match else ""
+                if tvg_id and tvg_id.lower() in seen_ids:
+                    extinf = re.sub(r'tvg-id="[^"]*"', 'tvg-id=""', extinf)
+                elif tvg_id:
+                    seen_ids.add(tvg_id.lower())
 
             seen_names.add(base_name)
             seen_urls.add(url)
@@ -95,6 +153,7 @@ def clean_playlist(filename, cfg, blacklist):
         f.write("\n".join(output) + "\n")
 
 if __name__ == "__main__":
+    download_epgs()
     bl = load_blacklist()
     for fname, config in SOURCES.items():
         clean_playlist(fname, config, bl)
