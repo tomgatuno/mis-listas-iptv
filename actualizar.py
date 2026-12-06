@@ -17,9 +17,6 @@ EPG_URLS = {
     "es_pluto": [
         "https://i.mjh.nz/PlutoTV/es.xml.gz",
     ],
-    "uk_pluto": [
-        "https://i.mjh.nz/PlutoTV/gb.xml.gz",
-    ],
     "es_ripper": [
         "https://epgshare01.online/epgshare01/epg_ripper_ES1.xml.gz",
         "https://raw.githubusercontent.com/globetvapp/epg/main/Spain/spain1.xml.gz",
@@ -28,6 +25,16 @@ EPG_URLS = {
         "https://raw.githubusercontent.com/globetvapp/epg/main/Rakuten/rakuten1.xml.gz",
         "https://raw.githubusercontent.com/globetvapp/epg/main/Spain/spain1.xml.gz",
         "https://epgshare01.online/epgshare01/epg_ripper_RAKUTENTV1.xml.gz",
+    ],
+    "uk_pluto": [
+        "https://i.mjh.nz/PlutoTV/gb.xml.gz",
+    ],
+    "uk_samsung": [
+        "https://i.mjh.nz/SamsungTVPlus/gb.xml.gz",
+    ],
+    "uk_ripper": [
+        "https://raw.githubusercontent.com/globetvapp/epg/main/UnitedKingdom/uk1.xml.gz",
+        "https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz",
     ],
 }
 
@@ -50,38 +57,36 @@ SOURCES = {
         "use_ripper_fallback": True,
         "filter_latam": True,
     },
-    "uk_pluto.m3u": {
-        "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/uk_pluto.m3u",
-        "epg": "https://raw.githubusercontent.com/tomgatuno/mis-listas-iptv/main/uk_pluto_epg.xml.gz",
-        "raw_epg": "raw_uk_pluto.xml.gz",
-        "out_epg": "uk_pluto_epg.xml.gz",
-        "id_prefix": "ukp",
-        "use_ripper_fallback": False,
-        "filter_latam": False,
-    },
-    "uk_rakuten.m3u": {
-        "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/uk_rakuten.m3u",
-        "epg": "https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz",
-        "raw_epg": None,
-        "out_epg": None,
-        "id_prefix": "ukr",
-        "use_ripper_fallback": False,
-        "filter_latam": False,
-    },
-    "uk_samsung.m3u": {
-        "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/uk_samsung.m3u",
-        "epg": "https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz",
-        "raw_epg": None,
-        "out_epg": None,
-        "id_prefix": "uks",
-        "use_ripper_fallback": False,
-        "filter_latam": False,
-    },
+}
+
+UK_COMBINED_CFG = {
+    "out_m3u": "uk_all.m3u",
+    "epg_url": "https://raw.githubusercontent.com/tomgatuno/mis-listas-iptv/main/uk_all_epg.xml.gz",
+    "out_epg": "uk_all_epg.xml.gz",
+    "id_prefix": "uk",
+    "streams": [
+        ("Pluto UK", "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/uk_pluto.m3u"),
+        ("Rakuten UK", "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/uk_rakuten.m3u"),
+        ("Samsung UK", "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/uk_samsung.m3u"),
+    ],
 }
 
 LATAM_MARKERS = (
     ".mx@", ".ar@", ".cl@", ".co@", ".pe@", ".ve@", ".ec@", ".uy@", ".br@", ".us@",
     "@latam", "@mexico", "@argentina", "(latam)", "[latam]"
+)
+
+NON_UK_MARKERS = (
+    ".us@", ".ca@", ".au@", ".nz@", ".de@", ".fr@", ".es@", ".it@", ".nl@", ".se@",
+    ".no@", ".dk@", ".fi@", ".pt@", ".br@", ".mx@", ".ar@", ".in@", ".jp@", ".kr@",
+    ".pl@", ".tr@", ".za@", ".ae@", ".sg@",
+    "@usa", "@us", "@canada", "@australia", "@germany", "@france", "@spain", "@italy",
+    "@latam", "@india", "(us)", "[us]", "(usa)", "[usa]", "(ca)", "[ca]", "(au)", "[au]"
+)
+
+LOW_QUALITY_MARKERS = (
+    "(240p)", "(360p)", "(480p)", "[240p]", "[360p]", "[480p]",
+    "(low)", "[low]", " low)", "@sd"
 )
 
 MANUAL_ALIASES = {
@@ -110,13 +115,13 @@ MANUAL_ALIASES = {
 }
 
 CATEGORY_RULES = [
-    ("Infantil y Anime", ("bob esponja", "barbie", "heidi", "icarly", "tortugas ninja", "pitufos", "junior", "monster high", "rugrats", "winx", "kids", "teen", "dragon ball", "caballeros del zodiaco", "lupin", "anime", "reino infantil", "érase una vez", "baby", "pocoyo", "caillou", "family", "supertoons", "ducktv", "pingu", "mr. bean", "mr bean")),
-    ("Cine", ("cine", "películas", "peliculas", "sensacine", "thriller", "horror", "gore", "western", "zombies", "sci-fi", "psycho", "catástrofes", "romance", "acción", "accion", "drama", "grjngo", "mocro", "dark matter", "runtime", "cines verdi", "flou cine", "planet horror", "mytime")),
-    ("Deportes", ("fifa", "realmadrid", "barça", "barca", "ufc", "snooker", "darts", "deportes", "sport", "motorsport", "red bull", "world poker", "wpt", "billar", "tennis", "golf", "trace sport", "fuel tv", "hard knocks", "pbr", "glory", "top gear")),
-    ("Noticias", ("actualidad", "cnn", "euronews", "news", "noticias", "bloomberg", "reuters", "france 24", "dw", "africanews", "ticker")),
-    ("Documentales y Estilo", ("historia", "crimen", "true crime", "paranormal", "alien", "animales", "nature", "cocina", "diseño", "el mueble", "motor", "gasolina", "space", "cazasubastas", "ciudadanos", "vestido", "fiebre del jade", "documental", "travel", "viajes", "fashion", "hola", "hello", "gusto", "tastemade", "bon appétit", "waterbear", "love nature", "wild", "ideas en 5 minutos", "wonder")),
-    ("Comedia y Reality", ("comedia", "south park", "mtv", "gipsy", "alaska", "top model", "verguenza", "vergüenza", "catfish", "dating", "jerseys", "teen mom", "embarazada", "failarmy", "just for laughs", "people are awesome", "pet collective", "reality", "crimen e investigación")),
-    ("Música", ("metal", "music", "música", "rock", "hits", "qwest", "stingray", "clubbing", "deluxe", "trace urban", "trace latina", "vevo")),
+    ("Infantil y Anime", ("bob esponja", "barbie", "heidi", "icarly", "tortugas ninja", "pitufos", "junior", "monster high", "rugrats", "winx", "kids", "teen", "dragon ball", "caballeros del zodiaco", "lupin", "anime", "reino infantil", "érase una vez", "baby", "pocoyo", "caillou", "family", "supertoons", "ducktv", "pingu", "mr. bean", "mr bean", "teletubbies", "peppa", "paw patrol", "nickelodeon", "cartoon", "moonbug", "smurfs")),
+    ("Cine", ("cine", "películas", "peliculas", "sensacine", "thriller", "horror", "gore", "western", "zombies", "sci-fi", "psycho", "catástrofes", "romance", "acción", "accion", "drama", "grjngo", "mocro", "dark matter", "runtime", "cines verdi", "flou cine", "planet horror", "mytime", "movie", "movies", "film", "films", "cinema", "hallmark", "miramax", "wedo movies", "great! movies", "talking pictures", "rakuten tv top")),
+    ("Deportes", ("fifa", "realmadrid", "barça", "barca", "ufc", "snooker", "darts", "deportes", "sport", "motorsport", "red bull", "world poker", "wpt", "billar", "tennis", "golf", "trace sport", "fuel tv", "hard knocks", "pbr", "glory", "top gear", "fifa+", "wwe", "boxing", "rugby", "cricket", "racing", "f1", "formula", "beIN", "dazn", "sky sports")),
+    ("Noticias", ("actualidad", "cnn", "euronews", "news", "noticias", "bloomberg", "reuters", "france 24", "dw", "africanews", "ticker", "bbc", "sky news", "gb news", "talktv", "cnbc", "al jazeera", "lbc")),
+    ("Documentales y Estilo", ("historia", "crimen", "true crime", "paranormal", "alien", "animales", "nature", "cocina", "diseño", "el mueble", "motor", "gasolina", "space", "cazasubastas", "ciudadanos", "vestido", "fiebre del jade", "documental", "travel", "viajes", "fashion", "hola", "hello", "gusto", "tastemade", "bon appétit", "waterbear", "love nature", "wild", "ideas en 5 minutos", "wonder", "history", "crime", "mystery", "forensic", "discovery", "national geographic", "smithsonian", "inside", "antique", "homes", "garden", "food", "cooking", "jamie oliver", "gordon ramsay", "kitchen")),
+    ("Comedia y Reality", ("comedia", "south park", "mtv", "gipsy", "alaska", "top model", "verguenza", "vergüenza", "catfish", "dating", "jerseys", "teen mom", "embarazada", "failarmy", "just for laughs", "people are awesome", "pet collective", "reality", "crimen e investigación", "comedy", "stand up", "britain's got", "x factor", "love island", "hell's kitchen", "storage", "pawn", "judy", "dr. phil")),
+    ("Música", ("metal", "music", "música", "rock", "hits", "qwest", "stingray", "clubbing", "deluxe", "trace urban", "trace latina", "vevo", "now 70s", "now 80s", "now 90s", "now rock", "kerrang", "kiss", "magic", "box hits")),
 ]
 
 def detect_category(name, orig_extinf):
@@ -148,12 +153,33 @@ def strip_accents(text):
 
 def normalize_name(name):
     cleaned = re.sub(r"\s*\([^)]*\)|\s*\[[^\]]*\]", "", name)
-    cleaned = re.sub(r"^(pluto|rakuten)\s*tv\s*", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"^(pluto|rakuten|samsung)\s*(tv\s*(plus\s*)?)?", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\s+de\s+(pluto|rakuten)\s*tv$", "", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"\s+(spain|españa|espana|es)$", "", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"^(el|la|los|las)\s+", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s+(spain|españa|espana|es|uk|gb)$", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"^(el|la|los|las|the)\s+", "", cleaned, flags=re.IGNORECASE)
     cleaned = strip_accents(cleaned.lower())
     return re.sub(r"[^a-z0-9]", "", cleaned)
+
+def get_quality_score(raw_name, extinf):
+    text = f"{raw_name} {extinf}".lower()
+    if "2160p" in text or "4k" in text:
+        return 2160
+    if "1080p" in text or "fhd" in text or "@hd" in text:
+        return 1080
+    if "720p" in text or "hd" in text:
+        return 720
+    if "576p" in text:
+        return 576
+    if "540p" in text:
+        return 540
+    if "480p" in text:
+        return 480
+    if "360p" in text:
+        return 360
+    if "240p" in text or "low" in text or "@sd" in text:
+        return 240
+    # Sin etiqueta explícita suele ser el stream adaptativo maestro (720p/1080p)
+    return 800
 
 def download_file(url_list, dest_path):
     if isinstance(url_list, str):
@@ -201,9 +227,12 @@ def parse_xml_gz(gz_path, prefer_lang=None):
         for ch in root.findall("channel"):
             cid = ch.attrib.get("id", "")
             is_preferred = True
-            if prefer_lang:
+            if prefer_lang == "es":
                 cid_low = cid.lower()
                 is_preferred = (".es" in cid_low or "spain" in cid_low or "_es" in cid_low)
+            elif prefer_lang == "uk":
+                cid_low = cid.lower()
+                is_preferred = (".uk" in cid_low or ".gb" in cid_low or "uk" in cid_low)
 
             icon_el = ch.find("icon")
             logo = icon_el.attrib.get("src", "") if icon_el is not None else ""
@@ -263,10 +292,14 @@ def load_blacklist():
     except FileNotFoundError:
         return []
 
-def build_numbered_epg(base_root, rip_root, channel_assignments, out_epg):
+def build_multi_source_epg(source_roots, channel_assignments, out_epg):
     new_root = ET.Element("tv")
-    base_channels = {ch.attrib.get("id", ""): ch for ch in base_root.findall("channel")} if base_root is not None else {}
-    rip_channels = {ch.attrib.get("id", ""): ch for ch in rip_root.findall("channel")} if rip_root is not None else {}
+    channels_by_src = {}
+    for src_name, root in source_roots.items():
+        if root is not None:
+            channels_by_src[src_name] = {ch.attrib.get("id", ""): ch for ch in root.findall("channel")}
+        else:
+            channels_by_src[src_name] = {}
 
     now_utc = datetime.now(timezone.utc)
     min_str = (now_utc - timedelta(hours=6)).strftime("%Y%m%d%H%M%S")
@@ -279,7 +312,7 @@ def build_numbered_epg(base_root, rip_root, channel_assignments, out_epg):
         epg_id = info["epg_id"]
         old_to_epg_id[(source, old_cid)] = epg_id
 
-        src_ch = base_channels.get(old_cid) if source == "base" else rip_channels.get(old_cid)
+        src_ch = channels_by_src.get(source, {}).get(old_cid)
         new_ch = ET.SubElement(new_root, "channel", {"id": epg_id})
         dn = ET.SubElement(new_ch, "display-name")
         dn.text = info["name"]
@@ -288,19 +321,11 @@ def build_numbered_epg(base_root, rip_root, channel_assignments, out_epg):
             if icon is not None and icon.attrib.get("src"):
                 ET.SubElement(new_ch, "icon", {"src": icon.attrib["src"]})
 
-    if base_root is not None:
-        for prog in base_root.findall("programme"):
-            key = ("base", prog.attrib.get("channel", ""))
-            if key in old_to_epg_id:
-                start_t = prog.attrib.get("start", "")[:14]
-                if min_str <= start_t <= max_str:
-                    new_prog = ET.fromstring(ET.tostring(prog, encoding="utf-8"))
-                    new_prog.attrib["channel"] = old_to_epg_id[key]
-                    new_root.append(new_prog)
-
-    if rip_root is not None:
-        for prog in rip_root.findall("programme"):
-            key = ("rip", prog.attrib.get("channel", ""))
+    for src_name, root in source_roots.items():
+        if root is None:
+            continue
+        for prog in root.findall("programme"):
+            key = (src_name, prog.attrib.get("channel", ""))
             if key in old_to_epg_id:
                 start_t = prog.attrib.get("start", "")[:14]
                 if min_str <= start_t <= max_str:
@@ -401,26 +426,30 @@ def process_playlist(filename, cfg, blacklist, ripper_data):
     out_epg = cfg.get("out_epg")
     if out_epg and (base_root is not None or rip_root is not None):
         try:
-            build_numbered_epg(base_root, rip_root, channel_assignments, out_epg)
+            build_multi_source_epg({"base": base_root, "rip": rip_root}, channel_assignments, out_epg)
         except Exception as e:
             print(f"Error generando {out_epg}: {e}")
 
-if __name__ == "__main__":
-    download_file(EPG_URLS["es_pluto"], "raw_es_pluto.xml.gz")
-    download_file(EPG_URLS["uk_pluto"], "raw_uk_pluto.xml.gz")
-    download_file(EPG_URLS["es_ripper"], "raw_es_ripper.xml.gz")
-    download_file(EPG_URLS["rakuten"], "raw_rakuten.xml.gz")
+def process_uk_combined(cfg, blacklist):
+    pluto_root, pluto_active, pluto_logos = parse_xml_gz("raw_uk_pluto.xml.gz", prefer_lang="uk")
+    samsung_root, samsung_active, samsung_logos = parse_xml_gz("raw_uk_samsung.xml.gz", prefer_lang="uk")
+    rip_root, rip_active, rip_logos = parse_xml_gz("raw_uk_ripper.xml.gz", prefer_lang="uk")
+    rak_root, rak_active, rak_logos = parse_xml_gz("raw_rakuten.xml.gz", prefer_lang="uk")
 
-    ripper_data = parse_xml_gz("raw_es_ripper.xml.gz", prefer_lang="es")
-    bl = load_blacklist()
+    candidates = {}
+    seen_urls = set()
 
-    for fname, config in SOURCES.items():
+    for label, stream_url in cfg["streams"]:
         try:
-            process_playlist(fname, config, bl, ripper_data)
+            req = urllib.request.Request(stream_url, headers=BROWSER_HEADERS)
+            raw_lines = urllib.request.urlopen(req, timeout=30).read().decode("utf-8").splitlines()
         except Exception as e:
-            print(f"Error procesando {fname}: {e}")
+            print(f"Aviso descargando {label}: {e}")
+            continue
 
-    for temp_file in ("raw_es_pluto.xml.gz", "raw_uk_pluto.xml.gz", "raw_es_ripper.xml.gz", "raw_rakuten.xml.gz"):
-        if os.path.exists(temp_file):
-            os.remove(temp_file)
-            
+        i = 0
+        while i < len(raw_lines):
+            line = raw_lines[i].strip()
+            if line.startswith("#EXTINF"):
+                extinf = line
+                url = raw_lines[i + 1].strip() if i + 1 < len(raw_lines) 
