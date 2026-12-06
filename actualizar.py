@@ -1,33 +1,58 @@
+import gzip
 import re
 import urllib.request
+import xml.etree.ElementTree as ET
 
 SOURCES = {
     "es_pluto.m3u": {
         "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/es_pluto.m3u",
-        "epg": "https://i.mjh.nz/PlutoTV/es.xml.gz,https://i.mjh.nz/PlutoTV/all.xml.gz,https://epg.kanya.io/es/guide.xml.gz",
-        "pluto": True,
+        "epg": "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/es.xml.gz,https://epg.kanya.io/es/guide.xml.gz",
+        "pluto_xml": "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/es.xml.gz",
     },
     "es_rakuten.m3u": {
         "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/es_rakuten.m3u",
         "epg": "https://epg.kanya.io/es/guide.xml.gz",
-        "pluto": False,
+        "pluto_xml": None,
     },
     "uk_pluto.m3u": {
         "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/uk_pluto.m3u",
-        "epg": "https://i.mjh.nz/PlutoTV/gb.xml.gz,https://i.mjh.nz/PlutoTV/all.xml.gz,https://epg.kanya.io/uk/guide.xml.gz",
-        "pluto": True,
+        "epg": "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/gb.xml.gz,https://epg.kanya.io/uk/guide.xml.gz",
+        "pluto_xml": "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/gb.xml.gz",
     },
     "uk_rakuten.m3u": {
         "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/uk_rakuten.m3u",
         "epg": "https://epg.kanya.io/uk/guide.xml.gz",
-        "pluto": False,
+        "pluto_xml": None,
     },
     "uk_samsung.m3u": {
         "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/uk_samsung.m3u",
-        "epg": "https://epg.kanya.io/uk/guide.xml.gz",
-        "pluto": False,
+        "epg": "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/SamsungTVPlus/gb.xml.gz,https://epg.kanya.io/uk/guide.xml.gz",
+        "pluto_xml": "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/SamsungTVPlus/gb.xml.gz",
     },
 }
+
+def normalize_name(name):
+    cleaned = re.sub(r"\s*\([^)]*\)|\s*\[[^\]]*\]", "", name)
+    cleaned = re.sub(r"^pluto\s*tv\s*", "", cleaned, flags=re.IGNORECASE)
+    return re.sub(r"[^a-z0-9áéíóúüñ]", "", cleaned.lower())
+
+def load_xml_channel_map(xml_url):
+    if not xml_url:
+        return {}
+    try:
+        req = urllib.request.Request(xml_url, headers={"User-Agent": "Mozilla/5.0"})
+        compressed = urllib.request.urlopen(req, timeout=30).read()
+        xml_data = gzip.decompress(compressed)
+        root = ET.fromstring(xml_data)
+        channel_map = {}
+        for ch in root.findall("channel"):
+            ch_id = ch.attrib.get("id", "")
+            for dn in ch.findall("display-name"):
+                if dn.text and ch_id:
+                    channel_map[normalize_name(dn.text)] = ch_id
+        return channel_map
+    except Exception:
+        return {}
 
 def load_blacklist():
     try:
@@ -39,6 +64,7 @@ def load_blacklist():
 def clean_playlist(filename, cfg, blacklist):
     req = urllib.request.Request(cfg["url"], headers={"User-Agent": "Mozilla/5.0"})
     raw_lines = urllib.request.urlopen(req, timeout=30).read().decode("utf-8").splitlines()
+    xml_map = load_xml_channel_map(cfg.get("pluto_xml"))
 
     output = [f'#EXTM3U x-tvg-url="{cfg["epg"]}"']
     seen_names = set()
@@ -64,23 +90,8 @@ def clean_playlist(filename, cfg, blacklist):
             if base_name in seen_names:
                 continue
 
-            if cfg["pluto"] and 'tvg-id=""' in extinf:
-                match = re.search(r"plu-([a-f0-9]+)\.m3u8", url)
-                if match:
-                    pluto_id = match.group(1)
-                    extinf = extinf.replace('tvg-id=""', f'tvg-id="{pluto_id}"', 1)
-
-            seen_names.add(base_name)
-            seen_urls.add(url)
-            output.append(extinf)
-            output.append(url)
-        else:
-            i += 1
-
-    with open(filename, "w", encoding="utf-8") as f:
-        f.write("\n".join(output) + "\n")
-
-if __name__ == "__main__":
-    bl = load_blacklist()
-    for fname, config in SOURCES.items():
-        clean_playlist(fname, config, bl)
+            norm = normalize_name(name)
+            matched_id = xml_map.get(norm)
+            if matched_id:
+                if 'tvg-id="' in extinf:
+                    extinf = re.sub(r'tvg-id="[^"]*"', f'tvg
