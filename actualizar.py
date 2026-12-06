@@ -25,6 +25,7 @@ SOURCES = {
         "epg": "https://raw.githubusercontent.com/tomgatuno/mis-listas-iptv/main/es_pluto_epg.xml.gz",
         "raw_epg": "raw_es_pluto.xml.gz",
         "out_epg": "es_pluto_epg.xml.gz",
+        "prefix": "pluto_es",
         "use_ripper_fallback": True,
         "filter_latam": True,
     },
@@ -33,6 +34,7 @@ SOURCES = {
         "epg": "https://raw.githubusercontent.com/tomgatuno/mis-listas-iptv/main/es_pluto_epg.xml.gz",
         "raw_epg": None,
         "out_epg": None,
+        "prefix": None,
         "use_ripper_fallback": False,
         "filter_latam": True,
     },
@@ -41,6 +43,7 @@ SOURCES = {
         "epg": "https://raw.githubusercontent.com/tomgatuno/mis-listas-iptv/main/uk_pluto_epg.xml.gz",
         "raw_epg": "raw_uk_pluto.xml.gz",
         "out_epg": "uk_pluto_epg.xml.gz",
+        "prefix": "pluto_uk",
         "use_ripper_fallback": False,
         "filter_latam": False,
     },
@@ -49,6 +52,7 @@ SOURCES = {
         "epg": "https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz",
         "raw_epg": None,
         "out_epg": None,
+        "prefix": None,
         "use_ripper_fallback": False,
         "filter_latam": False,
     },
@@ -57,6 +61,7 @@ SOURCES = {
         "epg": "https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz",
         "raw_epg": None,
         "out_epg": None,
+        "prefix": None,
         "use_ripper_fallback": False,
         "filter_latam": False,
     },
@@ -105,13 +110,29 @@ def download_file(url, dest_path):
         print(f"Aviso descargando {dest_path}: {e}")
         return False
 
-def parse_xml_gz(gz_path):
+def parse_xml_gz(gz_path, id_prefix=None):
     if not gz_path or not os.path.exists(gz_path):
-        return None, {}, {}
+        return None, {}, {}, {}
     try:
         with open(gz_path, "rb") as f:
             xml_bytes = gzip.decompress(f.read())
         root = ET.fromstring(xml_bytes)
+
+        # Si se indica id_prefix, reescribir todos los IDs largos a IDs cortos limpios
+        id_remap = {}
+        if id_prefix:
+            idx = 1
+            for ch in root.findall("channel"):
+                old_id = ch.attrib.get("id", "")
+                if old_id and old_id not in id_remap:
+                    new_id = f"{id_prefix}_{idx:03d}"
+                    id_remap[old_id] = new_id
+                    ch.attrib["id"] = new_id
+                    idx += 1
+            for p in root.findall("programme"):
+                old_c = p.attrib.get("channel", "")
+                if old_c in id_remap:
+                    p.attrib["channel"] = id_remap[old_c]
 
         prog_counts = {}
         title_to_cid = {}
@@ -144,15 +165,14 @@ def parse_xml_gz(gz_path):
                         if norm not in active_map or count > active_map[norm]["count"]:
                             active_map[norm] = {"id": cid, "logo": logo, "count": count}
 
-        # Añadir también índices por título de programa cuando no estén ya en active_map
         for tnorm, cid in title_to_cid.items():
             if tnorm not in active_map and prog_counts.get(cid, 0) > 0:
                 active_map[tnorm] = {"id": cid, "logo": cid_to_logo.get(cid, ""), "count": prog_counts[cid]}
 
-        return root, active_map, logo_map
+        return root, active_map, logo_map, id_remap
     except Exception as e:
         print(f"Error leyendo {gz_path}: {e}")
-        return None, {}, {}
+        return None, {}, {}, {}
 
 def lookup_value(raw_name, target_map):
     norm = normalize_name(raw_name)
@@ -214,14 +234,13 @@ def process_playlist(filename, cfg, blacklist, ripper_data):
     req = urllib.request.Request(cfg["url"], headers=BROWSER_HEADERS)
     raw_lines = urllib.request.urlopen(req, timeout=30).read().decode("utf-8").splitlines()
 
-    base_root, base_active, base_logos = parse_xml_gz(cfg.get("raw_epg"))
-    rip_root, rip_active, rip_logos = ripper_data if cfg.get("use_ripper_fallback") else (None, {}, {})
+    base_root, base_active, base_logos, id_remap = parse_xml_gz(cfg.get("raw_epg"), cfg.get("prefix"))
+    rip_root, rip_active, rip_logos, _ = ripper_data if cfg.get("use_ripper_fallback") else (None, {}, {}, {})
 
     output = [f'#EXTM3U x-tvg-url="{cfg["epg"]}"']
     seen_names = set()
     seen_urls = set()
     extra_cids_needed = set()
-    matched_list = []
 
     i = 0
     while i < len(raw_lines):
@@ -248,6 +267,11 @@ def process_playlist(filename, cfg, blacklist, ripper_data):
             if base_name in seen_names:
                 continue
 
+            # Extraer el ID original si existía y mapearlo al ID corto
+            orig_id_match = re.search(r'tvg-id="([^"]*)"', extinf)
+            orig_id = orig_id_match.group(1) if orig_id_match else ""
+            remapped_id = id_remap.get(orig_id, "")
+
             match = lookup_value(name, base_active)
             logo = lookup_value(name, base_logos)
 
@@ -259,25 +283,16 @@ def process_playlist(filename, cfg, blacklist, ripper_data):
                     if not logo:
                         logo = lookup_value(name, rip_logos)
 
-            if match:
-                cid = match["id"]
-                matched_list.append(f"{name} -> {cid}")
-                final_logo = logo if logo else match.get("logo", "")
-                if 'tvg-id="' in extinf:
-                    extinf = re.sub(r'tvg-id="[^"]*"', f'tvg-id="{cid}"', extinf)
-                else:
-                    extinf = extinf.replace("#EXTINF:-1", f'#EXTINF:-1 tvg-id="{cid}"', 1)
+            final_id = match["id"] if match else (remapped_id if remapped_id else orig_id)
+            final_logo = logo if logo else (match.get("logo", "") if match else "")
 
-                if final_logo:
-                    if 'tvg-logo="' in extinf:
-                        extinf = re.sub(r'tvg-logo="[^"]*"', f'tvg-logo="{final_logo}"', extinf)
-                    else:
-                        extinf = extinf.replace("#EXTINF:-1", f'#EXTINF:-1 tvg-logo="{final_logo}"', 1)
-            elif logo:
-                if 'tvg-logo="' in extinf:
-                    extinf = re.sub(r'tvg-logo="[^"]*"', f'tvg-logo="{logo}"', extinf)
-                else:
-                    extinf = extinf.replace("#EXTINF:-1", f'#EXTINF:-1 tvg-logo="{logo}"', 1)
+            attrs = ""
+            if final_id:
+                attrs += f' tvg-id="{final_id}"'
+            if final_logo:
+                attrs += f' tvg-logo="{final_logo}"'
+
+            extinf = f"#EXTINF:-1{attrs},{name}"
 
             seen_names.add(base_name)
             seen_urls.add(url)
@@ -286,7 +301,6 @@ def process_playlist(filename, cfg, blacklist, ripper_data):
         else:
             i += 1
 
-    print(f"[{filename}] Total: {len(seen_names)} | Con EPG activo: {len(matched_list)}")
     with open(filename, "w", encoding="utf-8") as f:
         f.write("\n".join(output) + "\n")
 
@@ -316,4 +330,4 @@ if __name__ == "__main__":
 
     if os.path.exists("raw_es_ripper.xml.gz"):
         os.remove("raw_es_ripper.xml.gz")
-    
+        
