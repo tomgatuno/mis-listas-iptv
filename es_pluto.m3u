@@ -17,7 +17,7 @@ https://jmp2.uk/plu-688892172928933015abe479.m3u8
 https://jmp2.uk/plu-60dafb9a0df1ba000758d37b.m3u8
 #EXTINF:-1 tvg-id="ch_9" tvg-name="Bob Esponja" tvg-chno="9" group-title="Infantil y Anime" tvg-logo="https://images.pluto.tv/channels/5f1aca0b4e448e00075e7c5e/colorLogoPNG.png",Bob Esponja
 https://jmp2.uk/plu-5f1aca0b4e448e00075e7c5e.m3u8
-#EXTINF:-1 tvg-id="ch_10" tvg-name="Call the Midwife" tvg-chno="10" group-title="Series",Call the Midwife
+#EXTINF:-1 tvg-id="ch_10" tvg-name="Call the Midwife" tvg-chno="10" group-title="Noticias",Call the Midwife
 https://jmp2.uk/plu-65dded6966eec80008947157.m3u8
 #EXTINF:-1 tvg-id="ch_11" tvg-name="Cazasubastas" tvg-chno="11" group-title="Documentales y Estilo" tvg-logo="https://images.pluto.tv/channels/6335a6b6e6f7a600076e589e/colorLogoPNG.png",Cazasubastas
 https://jmp2.uk/plu-6335a6b6e6f7a600076e589e.m3u8
@@ -145,7 +145,7 @@ https://jmp2.uk/plu-68adc697116b783a33f99e6c.m3u8
 https://jmp2.uk/plu-654a35ce346f420008d5c36e.m3u8
 #EXTINF:-1 tvg-id="ch_73" tvg-name="Pluto TV Junior" tvg-chno="73" group-title="Infantil y Anime" tvg-logo="https://images.pluto.tv/channels/5f1aa9bcd8160700076d45d1/colorLogoPNG_1747402544424.png",Pluto TV Junior
 https://jmp2.uk/plu-5f1aa9bcd8160700076d45d1.m3u8
-#EXTINF:-1 tvg-id="ch_74" tvg-name="Pluto TV K-Drama" tvg-chno="74" group-title="Series" tvg-logo="https://images.pluto.tv/channels/6475bfec536e0c0008858e9f/colorLogoPNG.png",Pluto TV K-Drama
+#EXTINF:-1 tvg-id="ch_74" tvg-name="Pluto TV K-Drama" tvg-chno="74" group-title="Cine" tvg-logo="https://images.pluto.tv/channels/6475bfec536e0c0008858e9f/colorLogoPNG.png",Pluto TV K-Drama
 https://jmp2.uk/plu-6475bfec536e0c0008858e9f.m3u8
 #EXTINF:-1 tvg-id="ch_75" tvg-name="Pluto TV Kids Classics" tvg-chno="75" group-title="Infantil y Anime" tvg-logo="https://images.pluto.tv/channels/609e7e423e9173000706a681/colorLogoPNG_1750147033956.png",Pluto TV Kids Classics
 https://jmp2.uk/plu-609e7e423e9173000706a681.m3u8
