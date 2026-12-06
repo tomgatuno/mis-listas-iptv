@@ -237,7 +237,7 @@ def process_playlist(filename, cfg, blacklist, ripper_data):
     base_root, base_active, base_logos = parse_xml_gz(cfg.get("raw_epg"))
     rip_root, rip_active, rip_logos = ripper_data if cfg.get("use_ripper_fallback") else (None, {}, {})
 
-        output = [f'#EXTM3U url-tvg="{cfg["epg"]}" x-tvg-url="{cfg["epg"]}"']
+    output = [f'#EXTM3U url-tvg="{cfg["epg"]}" x-tvg-url="{cfg["epg"]}"']
     seen_names = set()
     seen_urls = set()
     channel_assignments = {}
