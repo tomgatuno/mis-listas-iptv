@@ -3,29 +3,24 @@ import urllib.request
 
 SOURCES = {
     "es_pluto.m3u": {
-        "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/es_pluto.m3u",
-        "epg": "https://i.mjh.nz/PlutoTV/es.xml.gz,https://i.mjh.nz/PlutoTV/all.xml.gz,https://epg.kanya.io/es/guide.xml.gz",
-        "pluto": True,
+        "url": "https://i.mjh.nz/PlutoTV/es.m3u8",
+        "epg": "https://i.mjh.nz/PlutoTV/es.xml.gz",
     },
     "es_rakuten.m3u": {
         "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/es_rakuten.m3u",
         "epg": "https://epg.kanya.io/es/guide.xml.gz",
-        "pluto": False,
     },
     "uk_pluto.m3u": {
-        "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/uk_pluto.m3u",
-        "epg": "https://i.mjh.nz/PlutoTV/gb.xml.gz,https://i.mjh.nz/PlutoTV/all.xml.gz,https://epg.kanya.io/uk/guide.xml.gz",
-        "pluto": True,
+        "url": "https://i.mjh.nz/PlutoTV/gb.m3u8",
+        "epg": "https://i.mjh.nz/PlutoTV/gb.xml.gz",
     },
     "uk_rakuten.m3u": {
         "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/uk_rakuten.m3u",
         "epg": "https://epg.kanya.io/uk/guide.xml.gz",
-        "pluto": False,
     },
     "uk_samsung.m3u": {
-        "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/uk_samsung.m3u",
-        "epg": "https://epg.kanya.io/uk/guide.xml.gz",
-        "pluto": False,
+        "url": "https://i.mjh.nz/SamsungTVPlus/gb.m3u8",
+        "epg": "https://i.mjh.nz/SamsungTVPlus/gb.xml.gz",
     },
 }
 
@@ -64,12 +59,6 @@ def clean_playlist(filename, cfg, blacklist):
             if base_name in seen_names:
                 continue
 
-                        if cfg["pluto"] and 'tvg-id=""' in extinf:
-                match = re.search(r"plu-([a-f0-9]+)\.m3u8", url)
-                if match:
-                    pluto_id = match.group(1)
-                    extinf = extinf.replace('tvg-id=""', f'tvg-id="{pluto_id}"', 1)
-
             seen_names.add(base_name)
             seen_urls.add(url)
             output.append(extinf)
@@ -84,4 +73,3 @@ if __name__ == "__main__":
     bl = load_blacklist()
     for fname, config in SOURCES.items():
         clean_playlist(fname, config, bl)
-      
