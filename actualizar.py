@@ -1,5 +1,6 @@
 import gzip
 import re
+import unicodedata
 import urllib.request
 import xml.etree.ElementTree as ET
 
@@ -18,7 +19,7 @@ EPG_MIRRORS = {
 SOURCES = {
     "es_pluto.m3u": {
         "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/es_pluto.m3u",
-        "epg": "https://raw.githubusercontent.com/tomgatuno/mis-listas-iptv/main/es_pluto_epg.xml.gz,https://epg.kanya.io/es/guide.xml.gz",
+        "epg": "https://raw.githubusercontent.com/tomgatuno/mis-listas-iptv/main/es_pluto_epg.xml.gz",
         "local_epg": "es_pluto_epg.xml.gz",
         "filter_latam": True,
     },
@@ -30,7 +31,7 @@ SOURCES = {
     },
     "uk_pluto.m3u": {
         "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/uk_pluto.m3u",
-        "epg": "https://raw.githubusercontent.com/tomgatuno/mis-listas-iptv/main/uk_pluto_epg.xml.gz,https://epg.kanya.io/uk/guide.xml.gz",
+        "epg": "https://raw.githubusercontent.com/tomgatuno/mis-listas-iptv/main/uk_pluto_epg.xml.gz",
         "local_epg": "uk_pluto_epg.xml.gz",
         "filter_latam": False,
     },
@@ -53,22 +54,33 @@ LATAM_MARKERS = (
     "@latam", "@mexico", "@argentina", "(latam)", "[latam]"
 )
 
-# Alias habituales entre nombres de iptv-org y el XML oficial de Pluto TV
-ALIASES = {
-    "loscaballerosdelzodiaco": ["saintseiya", "caballerosdelzodiaco"],
-    "lastortugasninja": ["tortugasninja", "tmnt"],
-    "lafiebredejade": ["fiebredejade"],
-    "elreinoinfantil": ["reinoinfantil"],
-    "historiayvida": ["plutotvhistoriayvida"],
-    "losmisteriosdemurdoch": ["misteriosdemurdoch", "murdochmysteries"],
-    "asesinatosenmidsomer": ["midsomermurders"],
+# Palabras clave / alias para emparejar canales con distinto nombre en Pluto España
+KEYWORDS_MAP = {
+    "zodiaco": ["zodiaco", "saintseiya", "anime"],
+    "saintseiya": ["zodiaco", "saintseiya", "anime"],
+    "tortugas": ["tortugas", "tmnt"],
+    "murdoch": ["murdoch"],
+    "pitufos": ["pitufos", "smurfs"],
+    "gipsy": ["gipsy"],
+    "icarly": ["icarly"],
+    "jade": ["jade"],
+    "reinoinfantil": ["reinoinfantil"],
+    "historiayvida": ["historiayvida", "historia"],
+    "fifa": ["fifa"],
+    "lupin": ["lupin"],
+    "medium": ["medium"],
+    "junior": ["junior"],
 }
+
+def strip_accents(text):
+    return "".join(c for c in unicodedata.normalize("NFD", text) if unicodedata.category(c) != "Mn")
 
 def normalize_name(name):
     cleaned = re.sub(r"\s*\([^)]*\)|\s*\[[^\]]*\]", "", name)
     cleaned = re.sub(r"^pluto\s*tv\s*", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"^(el|la|los|las)\s+", "", cleaned, flags=re.IGNORECASE)
-    return re.sub(r"[^a-z0-9áéíóúüñ]", "", cleaned.lower())
+    cleaned = strip_accents(cleaned.lower())
+    return re.sub(r"[^a-z0-9]", "", cleaned)
 
 def download_epgs():
     for out_file, url in EPG_MIRRORS.items():
@@ -93,8 +105,10 @@ def build_channel_map(gz_path):
             for dn in ch.findall("display-name"):
                 if dn.text and cid:
                     mapping[normalize_name(dn.text)] = cid
+        print(f"[{gz_path}] Canales cargados en XML: {len(mapping)}")
         return mapping
-    except Exception:
+    except Exception as e:
+        print(f"Error leyendo {gz_path}: {e}")
         return {}
 
 def find_best_id(norm_name, epg_map):
@@ -102,13 +116,19 @@ def find_best_id(norm_name, epg_map):
         return None
     if norm_name in epg_map:
         return epg_map[norm_name]
-    for alias in ALIASES.get(norm_name, []):
-        if alias in epg_map:
-            return epg_map[alias]
-    # Búsqueda por contención (mínimo 6 caracteres para evitar falsos positivos)
-    if len(norm_name) >= 6:
+
+    # Buscar por palabras clave / alias
+    for trigger, targets in KEYWORDS_MAP.items():
+        if trigger in norm_name:
+            for target in targets:
+                for xml_name, cid in epg_map.items():
+                    if target in xml_name:
+                        return cid
+
+    # Búsqueda por contención mutua (mínimo 5 caracteres)
+    if len(norm_name) >= 5:
         for xml_name, cid in epg_map.items():
-            if norm_name in xml_name or xml_name in norm_name:
+            if len(xml_name) >= 5 and (norm_name in xml_name or xml_name in norm_name):
                 return cid
     return None
 
@@ -127,7 +147,7 @@ def clean_playlist(filename, cfg, blacklist):
     output = [f'#EXTM3U x-tvg-url="{cfg["epg"]}"']
     seen_names = set()
     seen_urls = set()
-    seen_ids = set()
+    matched_count = 0
 
     i = 0
     while i < len(raw_lines):
@@ -156,18 +176,14 @@ def clean_playlist(filename, cfg, blacklist):
 
             matched_id = find_best_id(normalize_name(name), epg_map)
             if matched_id:
+                matched_count += 1
                 if 'tvg-id="' in extinf:
                     extinf = re.sub(r'tvg-id="[^"]*"', f'tvg-id="{matched_id}"', extinf)
                 else:
                     extinf = extinf.replace("#EXTINF:-1", f'#EXTINF:-1 tvg-id="{matched_id}"', 1)
-            else:
-                # Si no está en es_pluto_epg.xml.gz, conservamos su tvg-id original para que lo resuelva epg.kanya.io
-                id_match = re.search(r'tvg-id="([^"]*)"', extinf)
-                tvg_id = id_match.group(1).strip() if id_match else ""
-                if tvg_id and tvg_id.lower() in seen_ids:
-                    extinf = re.sub(r'tvg-id="[^"]*"', 'tvg-id=""', extinf)
-                elif tvg_id:
-                    seen_ids.add(tvg_id.lower())
+            elif epg_map:
+                # Si usamos el XML propio de Pluto y este canal no existe en él, vaciamos tvg-id para evitar guías falsas
+                extinf = re.sub(r'tvg-id="[^"]*"', 'tvg-id=""', extinf)
 
             seen_names.add(base_name)
             seen_urls.add(url)
@@ -176,6 +192,7 @@ def clean_playlist(filename, cfg, blacklist):
         else:
             i += 1
 
+    print(f"[{filename}] Total canales: {len(seen_names)} | Con EPG emparejado: {matched_count}")
     with open(filename, "w", encoding="utf-8") as f:
         f.write("\n".join(output) + "\n")
 
