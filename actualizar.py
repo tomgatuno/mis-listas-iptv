@@ -188,19 +188,19 @@ def load_blacklist():
         return []
 
 def build_numbered_epg(base_root, rip_root, channel_assignments, out_epg):
-    # Crear un XML limpio donde el id de cada canal es su número exacto ("1", "2", ..., "30", "32", "33"...)
     new_root = ET.Element("tv")
     base_channels = {ch.attrib.get("id", ""): ch for ch in base_root.findall("channel")}
     rip_channels = {ch.attrib.get("id", ""): ch for ch in rip_root.findall("channel")} if rip_root is not None else {}
 
-    old_to_num = {}
+    old_to_epg_id = {}
     for ch_num, info in channel_assignments.items():
         old_cid = info["old_cid"]
         source = info["source"]
-        old_to_num[(source, old_cid)] = ch_num
+        epg_id = info["epg_id"]
+        old_to_epg_id[(source, old_cid)] = epg_id
 
         src_ch = base_channels.get(old_cid) if source == "base" else rip_channels.get(old_cid)
-        new_ch = ET.SubElement(new_root, "channel", {"id": ch_num})
+        new_ch = ET.SubElement(new_root, "channel", {"id": epg_id})
         dn = ET.SubElement(new_ch, "display-name")
         dn.text = info["name"]
         if src_ch is not None:
@@ -210,8 +210,8 @@ def build_numbered_epg(base_root, rip_root, channel_assignments, out_epg):
 
     for prog in base_root.findall("programme"):
         key = ("base", prog.attrib.get("channel", ""))
-        if key in old_to_num:
-            prog.attrib["channel"] = old_to_num[key]
+        if key in old_to_epg_id:
+            prog.attrib["channel"] = old_to_epg_id[key]
             new_root.append(prog)
 
     if rip_root is not None:
@@ -220,10 +220,10 @@ def build_numbered_epg(base_root, rip_root, channel_assignments, out_epg):
         max_str = (now_utc + timedelta(hours=48)).strftime("%Y%m%d%H%M%S")
         for prog in rip_root.findall("programme"):
             key = ("rip", prog.attrib.get("channel", ""))
-            if key in old_to_num:
+            if key in old_to_epg_id:
                 start_t = prog.attrib.get("start", "")[:14]
                 if min_str <= start_t <= max_str:
-                    prog.attrib["channel"] = old_to_num[key]
+                    prog.attrib["channel"] = old_to_epg_id[key]
                     new_root.append(prog)
 
     xml_out = ET.tostring(new_root, encoding="utf-8", xml_declaration=True)
@@ -255,14 +255,15 @@ def process_playlist(filename, cfg, blacklist, ripper_data):
                 continue
 
             extinf_lower = extinf.lower()
-            name = extinf.split(",")[-1].strip()
-            base_name = re.sub(r"\s*\([^)]*\)|\s*\[[^\]]*\]", "", name).strip().lower()
+            raw_name = extinf.split(",")[-1].strip()
+            clean_name = re.sub(r"\s*\([^)]*\)|\s*\[[^\]]*\]", "", raw_name).strip()
+            base_name = clean_name.lower()
 
             if cfg.get("filter_latam"):
                 if any(marker in extinf_lower for marker in LATAM_MARKERS):
                     continue
 
-            if any(b in name.lower() or b in extinf_lower for b in blacklist):
+            if any(b in base_name or b in extinf_lower for b in blacklist):
                 continue
 
             if base_name in seen_names:
@@ -270,32 +271,34 @@ def process_playlist(filename, cfg, blacklist, ripper_data):
 
             ch_num = str(ch_counter)
             ch_counter += 1
+            epg_id = f"ch_{ch_num}"
 
-            match = lookup_value(name, base_active)
+            match = lookup_value(clean_name, base_active)
             source_tag = "base"
-            logo = lookup_value(name, base_logos)
+            logo = lookup_value(clean_name, base_logos)
 
             if not match and rip_active:
-                fb = lookup_value(name, rip_active)
+                fb = lookup_value(clean_name, rip_active)
                 if fb:
                     match = fb
                     source_tag = "rip"
                     if not logo:
-                        logo = lookup_value(name, rip_logos)
+                        logo = lookup_value(clean_name, rip_logos)
 
             if match and base_root is not None:
                 channel_assignments[ch_num] = {
                     "old_cid": match["id"],
                     "source": source_tag,
-                    "name": name,
+                    "name": clean_name,
+                    "epg_id": epg_id,
                 }
 
             final_logo = logo if logo else (match.get("logo", "") if match else "")
-            attrs = f' tvg-id="{ch_num}" tvg-chno="{ch_num}"'
+            attrs = f' tvg-id="{epg_id}" tvg-name="{clean_name}" tvg-chno="{ch_num}"'
             if final_logo:
                 attrs += f' tvg-logo="{final_logo}"'
 
-            extinf = f"#EXTINF:-1{attrs},{name}"
+            extinf = f"#EXTINF:-1{attrs},{clean_name}"
 
             seen_names.add(base_name)
             seen_urls.add(url)
