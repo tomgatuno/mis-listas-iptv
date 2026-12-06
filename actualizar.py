@@ -4,7 +4,7 @@ import urllib.request
 SOURCES = {
     "es_pluto.m3u": {
         "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/es_pluto.m3u",
-        "epg": "https://i.mjh.nz/PlutoTV/es.xml.gz",
+        "epg": "https://i.mjh.nz/PlutoTV/es.xml.gz,https://i.mjh.nz/PlutoTV/all.xml.gz,https://epg.kanya.io/es/guide.xml.gz",
         "pluto": True,
     },
     "es_rakuten.m3u": {
@@ -14,7 +14,7 @@ SOURCES = {
     },
     "uk_pluto.m3u": {
         "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/uk_pluto.m3u",
-        "epg": "https://i.mjh.nz/PlutoTV/gb.xml.gz",
+        "epg": "https://i.mjh.nz/PlutoTV/gb.xml.gz,https://i.mjh.nz/PlutoTV/all.xml.gz,https://epg.kanya.io/uk/guide.xml.gz",
         "pluto": True,
     },
     "uk_rakuten.m3u": {
@@ -64,14 +64,11 @@ def clean_playlist(filename, cfg, blacklist):
             if base_name in seen_names:
                 continue
 
-            if cfg["pluto"]:
+                        if cfg["pluto"] and 'tvg-id=""' in extinf:
                 match = re.search(r"plu-([a-f0-9]+)\.m3u8", url)
                 if match:
                     pluto_id = match.group(1)
-                    if 'tvg-id="' in extinf:
-                        extinf = re.sub(r'tvg-id="[^"]*"', f'tvg-id="{pluto_id}"', extinf)
-                    else:
-                        extinf = extinf.replace("#EXTINF:-1", f'#EXTINF:-1 tvg-id="{pluto_id}"', 1)
+                    extinf = extinf.replace('tvg-id=""', f'tvg-id="{pluto_id}"', 1)
 
             seen_names.add(base_name)
             seen_urls.add(url)
