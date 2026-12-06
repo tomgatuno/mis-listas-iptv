@@ -1,4 +1,4 @@
-#EXTM3U x-tvg-url="https://i.mjh.nz/PlutoTV/gb.xml.gz,https://i.mjh.nz/PlutoTV/all.xml.gz,https://epg.kanya.io/uk/guide.xml.gz"
+#EXTM3U x-tvg-url="https://epg.kanya.io/uk/guide.xml.gz"
 #EXTINF:-1 tvg-id="5Cops.us@UK",5 Cops
 https://jmp2.uk/plu-5d2c571faeb3e2738ae27933.m3u8
 #EXTINF:-1 tvg-id="63c1384e829c850007922ca4",5 Emergency Rescue

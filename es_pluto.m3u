@@ -1,4 +1,4 @@
-#EXTM3U x-tvg-url="https://i.mjh.nz/PlutoTV/es.xml.gz,https://i.mjh.nz/PlutoTV/all.xml.gz,https://epg.kanya.io/es/guide.xml.gz"
+#EXTM3U x-tvg-url="https://epg.kanya.io/es/guide.xml.gz"
 #EXTINF:-1 tvg-id="Actualidad360.es@SD",Actualidad 360
 https://jmp2.uk/plu-67517fae5534bb0008187997.m3u8
 #EXTINF:-1 tvg-id="6812206e1b3e3be031a5c363",Águila Roja
