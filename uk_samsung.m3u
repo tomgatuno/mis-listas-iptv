@@ -173,9 +173,9 @@ https://e5fd8762.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3
 https://amg00426-lds-amg00426c17-samsung-gb-10157.playouts.now.amagi.tv/playlist.m3u8
 #EXTINF:-1 tvg-id="uks_87" tvg-name="MovieSphere UK" tvg-chno="87" group-title="Series",MovieSphere UK
 https://moviesphereuk-samsunguk.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="uks_88" tvg-name="Mr Bean Animated" tvg-chno="88" group-title="Series",Mr Bean Animated
+#EXTINF:-1 tvg-id="uks_88" tvg-name="Mr Bean Animated" tvg-chno="88" group-title="Infantil y Anime",Mr Bean Animated
 https://amg00627-amg00627c23-samsung-gb-3927.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="uks_89" tvg-name="Mr Bean Live Action" tvg-chno="89" group-title="Series",Mr Bean Live Action
+#EXTINF:-1 tvg-id="uks_89" tvg-name="Mr Bean Live Action" tvg-chno="89" group-title="Infantil y Anime",Mr Bean Live Action
 https://amg00627-amg00627c39-samsung-gb-5569.playouts.now.amagi.tv/playlist.m3u8
 #EXTINF:-1 tvg-id="uks_90" tvg-name="Mystery TV" tvg-chno="90" group-title="Series",Mystery TV
 https://amg00841-aenetworksukane-mysterytv-samsunguk-mggb7.amagi.tv/playlist/amg00841-aenetworksukane-mysterytv-samsunguk/playlist.m3u8
@@ -321,7 +321,7 @@ https://amg01775-amg01775c2-amgplt0002.playout.now3.amagi.tv/ts-eu-w1-n2/playlis
 https://d1h8whhtg5u7om.cloudfront.net/WildPlanet_GB.m3u8
 #EXTINF:-1 tvg-id="uks_161" tvg-name="Wipeout Xtra" tvg-chno="161" group-title="Series",Wipeout Xtra
 https://d36nnn435goed2.cloudfront.net/WipeoutXtraPoweredbyBanijay_GB.m3u8
-#EXTINF:-1 tvg-id="uks_162" tvg-name="Wonder" tvg-chno="162" group-title="Series",Wonder
+#EXTINF:-1 tvg-id="uks_162" tvg-name="Wonder" tvg-chno="162" group-title="Documentales y Estilo",Wonder
 https://wonder-samsung-uk.amagi.tv/playlist.m3u8
 #EXTINF:-1 tvg-id="uks_163" tvg-name="World Poker Tour" tvg-chno="163" group-title="Deportes",World Poker Tour
 https://amg00477-samsungelectron-worldpokertour-samsunguk-81igb.amagi.tv/playlist/amg00477-samsungelectron-worldpokertour-samsunguk/playlist.m3u8

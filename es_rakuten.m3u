@@ -7,13 +7,13 @@ https://amg01796-amg01796c8-rakuten-es-5333.playouts.now.amagi.tv/playlist/amg01
 https://amg01314-cgtn-amg01314c3-rakuten-uk-1318.playouts.now.amagi.tv/cgtn-es-rakuten/playlist.m3u8
 #EXTINF:-1 tvg-id="rk_4" tvg-name="Crímenes Reales" tvg-chno="4" group-title="Series",Crímenes Reales
 https://amg01796-amg01796c13-rakuten-gb-6739.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="rk_5" tvg-name="Grjngo Spain" tvg-chno="5" group-title="Cine" tvg-logo="https://cdn.sincroguia.tv/storage/channels/1242-square.jpg.webp 1x, /img/webp/q75/w120/storage/channels/1242-square.jpg.webp 2x">&#xA;        <img src="/storage/channels/1242-square.jpg" alt="Antena Motor",Grjngo Spain
+#EXTINF:-1 tvg-id="rk_5" tvg-name="Grjngo Spain" tvg-chno="5" group-title="Cine",Grjngo Spain
 https://amogo-networx-grjngopelculasdeloeste-1-es.rakuten.wurl.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="rk_6" tvg-name="Ideas en 5 minutos" tvg-chno="6" group-title="Series",Ideas en 5 minutos
+#EXTINF:-1 tvg-id="rk_6" tvg-name="Ideas en 5 minutos" tvg-chno="6" group-title="Documentales y Estilo",Ideas en 5 minutos
 https://soul-5mincraftspa-rakuten.amagi.tv/playlist.m3u8
 #EXTINF:-1 tvg-id="rk_7" tvg-name="Mr. Bean Anime Spain" tvg-chno="7" group-title="Infantil y Anime",Mr. Bean Anime Spain
 https://amg00627-amg00627c30-rakuten-es-3990.playouts.now.amagi.tv/playlist/amg00627-banijayfast-mrbeanescc-rakutenes/playlist.m3u8
-#EXTINF:-1 tvg-id="rk_8" tvg-name="MyTime movie network Spain" tvg-chno="8" group-title="Cine",MyTime movie network Spain
+#EXTINF:-1 tvg-id="rk_8" tvg-name="MyTime movie network Spain" tvg-chno="8" group-title="Cine" tvg-logo="https://cdn.sincroguia.tv/storage/channels/779-square.jpg.webp 1x, /img/webp/q75/w120/storage/channels/779-square.jpg.webp 2x">&#xA;        <img src="/storage/channels/779-square.jpg" alt="tvG2",MyTime movie network Spain
 https://appletree-mytimespain-rakuten.amagi.tv/playlist.m3u8
 #EXTINF:-1 tvg-id="rk_9" tvg-name="Nature Time" tvg-chno="9" group-title="Documentales y Estilo",Nature Time
 https://amg00090-amgnaturetimeemea-rakuten.amagi.tv/playlist.m3u8
@@ -23,7 +23,7 @@ https://amg17560-fcb-amg17560c2-rakuten-es-4889.playouts.now.amagi.tv/playlist.m
 https://travelxp-travelxp-5-eu.rakuten.wurl.tv/playlist.m3u8
 #EXTINF:-1 tvg-id="rk_12" tvg-name="Vevo Pop Spain" tvg-chno="12" group-title="Música",Vevo Pop Spain
 https://amg00056-amg00056c10-rakuten-es-3242.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="rk_13" tvg-name="Wonder" tvg-chno="13" group-title="Series" tvg-logo="https://cdn.sincroguia.tv/storage/channels/2-square.jpg.webp 1x, /img/webp/q75/w120/storage/channels/2-square.jpg.webp 2x">&#xA;        <img src="/storage/channels/2-square.jpg" alt="Antena 3",Wonder
+#EXTINF:-1 tvg-id="rk_13" tvg-name="Wonder" tvg-chno="13" group-title="Documentales y Estilo" tvg-logo="https://cdn.sincroguia.tv/storage/channels/2-square.jpg.webp 1x, /img/webp/q75/w120/storage/channels/2-square.jpg.webp 2x">&#xA;        <img src="/storage/channels/2-square.jpg" alt="Antena 3",Wonder
 https://lds-wonder-rakuten.amagi.tv/playlist.m3u8
 #EXTINF:-1 tvg-id="rk_14" tvg-name="Zylo Cine Friki" tvg-chno="14" group-title="Cine" tvg-logo="https://cdn.sincroguia.tv/storage/channels/9508-square.jpg.webp 1x, /img/webp/q75/w120/storage/channels/9508-square.jpg.webp 2x">&#xA;        <img src="/storage/channels/9508-square.jpg" alt="Cine Friki",Zylo Cine Friki
 https://d2mr4fu91mjx9m.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-rb0tx75ojbc5u/CineFriki_ES.m3u8
