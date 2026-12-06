@@ -452,4 +452,4 @@ def process_uk_combined(cfg, blacklist):
             line = raw_lines[i].strip()
             if line.startswith("#EXTINF"):
                 extinf = line
-                url = raw_lines[i + 1].strip() if i + 1 < len(raw_lines) 
+                url = raw_lines[i + 1].strip() if i + 1 < len(raw_lines) else ""
