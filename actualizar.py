@@ -14,10 +14,21 @@ BROWSER_HEADERS = {
 }
 
 EPG_URLS = {
-    "es_pluto": "https://i.mjh.nz/PlutoTV/es.xml.gz",
-    "uk_pluto": "https://i.mjh.nz/PlutoTV/gb.xml.gz",
-    "es_ripper": "https://epgshare01.online/epgshare01/epg_ripper_ES1.xml.gz",
-    "rakuten": "https://epgshare01.online/epgshare01/epg_ripper_RAKUTENTV1.xml.gz",
+    "es_pluto": [
+        "https://i.mjh.nz/PlutoTV/es.xml.gz",
+    ],
+    "uk_pluto": [
+        "https://i.mjh.nz/PlutoTV/gb.xml.gz",
+    ],
+    "es_ripper": [
+        "https://epgshare01.online/epgshare01/epg_ripper_ES1.xml.gz",
+        "https://raw.githubusercontent.com/globetvapp/epg/main/Spain/spain1.xml.gz",
+    ],
+    "rakuten": [
+        "https://raw.githubusercontent.com/globetvapp/epg/main/Rakuten/rakuten1.xml.gz",
+        "https://raw.githubusercontent.com/globetvapp/epg/main/Spain/spain1.xml.gz",
+        "https://epgshare01.online/epgshare01/epg_ripper_RAKUTENTV1.xml.gz",
+    ],
 }
 
 SOURCES = {
@@ -138,20 +149,25 @@ def normalize_name(name):
     cleaned = strip_accents(cleaned.lower())
     return re.sub(r"[^a-z0-9]", "", cleaned)
 
-def download_file(url, dest_path):
-    try:
-        headers = dict(BROWSER_HEADERS)
-        if "i.mjh.nz" in url:
-            headers["Referer"] = "https://i.mjh.nz/"
-        req = urllib.request.Request(url, headers=headers)
-        data = urllib.request.urlopen(req, timeout=60).read()
-        gzip.decompress(data)
-        with open(dest_path, "wb") as f:
-            f.write(data)
-        return True
-    except Exception as e:
-        print(f"Aviso descargando {dest_path}: {e}")
-        return False
+def download_file(url_list, dest_path):
+    if isinstance(url_list, str):
+        url_list = [url_list]
+    for url in url_list:
+        try:
+            headers = dict(BROWSER_HEADERS)
+            if "i.mjh.nz" in url:
+                headers["Referer"] = "https://i.mjh.nz/"
+            req = urllib.request.Request(url, headers=headers)
+            data = urllib.request.urlopen(req, timeout=60).read()
+            xml_bytes = gzip.decompress(data)
+            if b"<programme" in xml_bytes and b"<channel" in xml_bytes:
+                with open(dest_path, "wb") as f:
+                    f.write(data)
+                print(f"OK descargado {dest_path} desde {url}")
+                return True
+        except Exception as e:
+            print(f"Aviso descargando {url}: {e}")
+    return False
 
 def parse_xml_gz(gz_path, prefer_lang=None):
     if not gz_path or not os.path.exists(gz_path):
@@ -178,7 +194,6 @@ def parse_xml_gz(gz_path, prefer_lang=None):
         cid_to_logo = {}
         for ch in root.findall("channel"):
             cid = ch.attrib.get("id", "")
-            # Si hay filtro de idioma (ej. Rakuten multi-país), priorizar .es o Spain
             is_preferred = True
             if prefer_lang:
                 cid_low = cid.lower()
@@ -244,7 +259,7 @@ def load_blacklist():
 
 def build_numbered_epg(base_root, rip_root, channel_assignments, out_epg):
     new_root = ET.Element("tv")
-    base_channels = {ch.attrib.get("id", ""): ch for ch in base_root.findall("channel")}
+    base_channels = {ch.attrib.get("id", ""): ch for ch in base_root.findall("channel")} if base_root is not None else {}
     rip_channels = {ch.attrib.get("id", ""): ch for ch in rip_root.findall("channel")} if rip_root is not None else {}
 
     now_utc = datetime.now(timezone.utc)
@@ -267,14 +282,15 @@ def build_numbered_epg(base_root, rip_root, channel_assignments, out_epg):
             if icon is not None and icon.attrib.get("src"):
                 ET.SubElement(new_ch, "icon", {"src": icon.attrib["src"]})
 
-    for prog in base_root.findall("programme"):
-        key = ("base", prog.attrib.get("channel", ""))
-        if key in old_to_epg_id:
-            start_t = prog.attrib.get("start", "")[:14]
-            if min_str <= start_t <= max_str:
-                new_prog = ET.fromstring(ET.tostring(prog, encoding="utf-8"))
-                new_prog.attrib["channel"] = old_to_epg_id[key]
-                new_root.append(new_prog)
+    if base_root is not None:
+        for prog in base_root.findall("programme"):
+            key = ("base", prog.attrib.get("channel", ""))
+            if key in old_to_epg_id:
+                start_t = prog.attrib.get("start", "")[:14]
+                if min_str <= start_t <= max_str:
+                    new_prog = ET.fromstring(ET.tostring(prog, encoding="utf-8"))
+                    new_prog.attrib["channel"] = old_to_epg_id[key]
+                    new_root.append(new_prog)
 
     if rip_root is not None:
         for prog in rip_root.findall("programme"):
@@ -379,8 +395,7 @@ def process_playlist(filename, cfg, blacklist, ripper_data):
     out_epg = cfg.get("out_epg")
     if out_epg and (base_root is not None or rip_root is not None):
         try:
-            ref_root = base_root if base_root is not None else rip_root
-            build_numbered_epg(ref_root, rip_root if base_root is not None else None, channel_assignments, out_epg)
+            build_numbered_epg(base_root, rip_root, channel_assignments, out_epg)
         except Exception as e:
             print(f"Error generando {out_epg}: {e}")
 
@@ -390,7 +405,7 @@ if __name__ == "__main__":
     download_file(EPG_URLS["es_ripper"], "raw_es_ripper.xml.gz")
     download_file(EPG_URLS["rakuten"], "raw_rakuten.xml.gz")
 
-    ripper_data = parse_xml_gz("raw_es_ripper.xml.gz")
+    ripper_data = parse_xml_gz("raw_es_ripper.xml.gz", prefer_lang="es")
     bl = load_blacklist()
 
     for fname, config in SOURCES.items():
@@ -402,4 +417,4 @@ if __name__ == "__main__":
     for temp_file in ("raw_es_pluto.xml.gz", "raw_uk_pluto.xml.gz", "raw_es_ripper.xml.gz", "raw_rakuten.xml.gz"):
         if os.path.exists(temp_file):
             os.remove(temp_file)
-            
+                    
