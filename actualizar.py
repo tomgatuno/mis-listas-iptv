@@ -68,14 +68,13 @@ LATAM_MARKERS = (
 )
 
 MANUAL_ALIASES = {
-    "loscaballerosdelzodiaco": ["saintseiya", "caballerosdelzodiaco", "anime"],
-    "caballerosdelzodiaco": ["saintseiya", "caballerosdelzodiaco", "anime"],
-    "lastortugasninja": ["tortugasninja", "tmnt"],
-    "losgipsykings": ["gipsykings"],
-    "lospitufos": ["pitufos", "smurfs"],
-    "losmisteriosdemurdoch": ["misteriosdemurdoch", "murdoch"],
-    "lafiebredejade": ["fiebredejade"],
-    "elreinoinfantil": ["reinoinfantil"],
+    "caballerosdelzodiaco": ["saintseiya", "caballerosdelzodiaco"],
+    "tortugasninja": ["tortugasninja", "tmnt"],
+    "gipsykings": ["gipsykings"],
+    "pitufos": ["pitufos", "smurfs"],
+    "misteriosdemurdoch": ["misteriosdemurdoch", "murdoch"],
+    "fiebredejade": ["fiebredejade"],
+    "reinoinfantil": ["reinoinfantil"],
     "lupin": ["lupinthe3rd", "lupiniii", "lupin"],
     "matteljunior": ["junior", "matteljunior"],
 }
@@ -101,7 +100,6 @@ def download_file(url, dest_path):
         gzip.decompress(data)
         with open(dest_path, "wb") as f:
             f.write(data)
-        print(f"OK descargando {dest_path} ({len(data)} bytes)")
         return True
     except Exception as e:
         print(f"Aviso descargando {dest_path}: {e}")
@@ -116,17 +114,26 @@ def parse_xml_gz(gz_path):
         root = ET.fromstring(xml_bytes)
 
         prog_counts = {}
+        title_to_cid = {}
         for p in root.findall("programme"):
             cid = p.attrib.get("channel", "")
             if cid:
                 prog_counts[cid] = prog_counts.get(cid, 0) + 1
+                t_el = p.find("title")
+                if t_el is not None and t_el.text:
+                    tnorm = normalize_name(t_el.text)
+                    if len(tnorm) >= 4 and tnorm not in title_to_cid:
+                        title_to_cid[tnorm] = cid
 
         active_map = {}
         logo_map = {}
+        cid_to_logo = {}
         for ch in root.findall("channel"):
             cid = ch.attrib.get("id", "")
             icon_el = ch.find("icon")
             logo = icon_el.attrib.get("src", "") if icon_el is not None else ""
+            if cid and logo:
+                cid_to_logo[cid] = logo
             count = prog_counts.get(cid, 0)
             for dn in ch.findall("display-name"):
                 if dn.text and cid:
@@ -137,7 +144,11 @@ def parse_xml_gz(gz_path):
                         if norm not in active_map or count > active_map[norm]["count"]:
                             active_map[norm] = {"id": cid, "logo": logo, "count": count}
 
-        print(f"[{gz_path}] Canales con programas activos: {len(active_map)}")
+        # Añadir también índices por título de programa cuando no estén ya en active_map
+        for tnorm, cid in title_to_cid.items():
+            if tnorm not in active_map and prog_counts.get(cid, 0) > 0:
+                active_map[tnorm] = {"id": cid, "logo": cid_to_logo.get(cid, ""), "count": prog_counts[cid]}
+
         return root, active_map, logo_map
     except Exception as e:
         print(f"Error leyendo {gz_path}: {e}")
@@ -189,14 +200,11 @@ def merge_extra_epg(base_root, rip_root, extra_cids, out_epg):
             if cid in extra_cids and cid not in existing_cids:
                 base_root.append(ch)
 
-        added_progs = 0
         for prog in rip_root.findall("programme"):
             if prog.attrib.get("channel", "") in extra_cids:
                 start_t = prog.attrib.get("start", "")[:14]
                 if min_str <= start_t <= max_str:
                     base_root.append(prog)
-                    added_progs += 1
-        print(f"[{out_epg}] Rellenados {len(extra_cids)} canales ({added_progs} programas) desde epg_ripper_ES1")
 
     xml_out = ET.tostring(base_root, encoding="utf-8", xml_declaration=True)
     with gzip.open(out_epg, "wb") as f:
@@ -213,6 +221,7 @@ def process_playlist(filename, cfg, blacklist, ripper_data):
     seen_names = set()
     seen_urls = set()
     extra_cids_needed = set()
+    matched_list = []
 
     i = 0
     while i < len(raw_lines):
@@ -252,6 +261,7 @@ def process_playlist(filename, cfg, blacklist, ripper_data):
 
             if match:
                 cid = match["id"]
+                matched_list.append(f"{name} -> {cid}")
                 final_logo = logo if logo else match.get("logo", "")
                 if 'tvg-id="' in extinf:
                     extinf = re.sub(r'tvg-id="[^"]*"', f'tvg-id="{cid}"', extinf)
@@ -276,6 +286,7 @@ def process_playlist(filename, cfg, blacklist, ripper_data):
         else:
             i += 1
 
+    print(f"[{filename}] Total: {len(seen_names)} | Con EPG activo: {len(matched_list)}")
     with open(filename, "w", encoding="utf-8") as f:
         f.write("\n".join(output) + "\n")
 
@@ -305,4 +316,4 @@ if __name__ == "__main__":
 
     if os.path.exists("raw_es_ripper.xml.gz"):
         os.remove("raw_es_ripper.xml.gz")
-        
+    
