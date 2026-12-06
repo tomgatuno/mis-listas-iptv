@@ -1,33 +1,33 @@
 #EXTM3U x-tvg-url="https://raw.githubusercontent.com/tomgatuno/mis-listas-iptv/main/es_pluto_epg.xml.gz"
-#EXTINF:-1 tvg-id="1" tvg-chno="1",BBC Drama (1080p)
+#EXTINF:-1 tvg-id="ch_1" tvg-name="BBC Drama" tvg-chno="1",BBC Drama
 https://amg00793-amg00793c40-rakuten-es-5444.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="2" tvg-chno="2",Beyblade en Español (1080p)
+#EXTINF:-1 tvg-id="ch_2" tvg-name="Beyblade en Español" tvg-chno="2",Beyblade en Español
 https://amg01796-amg01796c8-rakuten-es-5333.playouts.now.amagi.tv/playlist/amg01796-fastmediafast-beybladees-rakutenes/playlist.m3u8
-#EXTINF:-1 tvg-id="3" tvg-chno="3",CGTN Spanish (1080p)
+#EXTINF:-1 tvg-id="ch_3" tvg-name="CGTN Spanish" tvg-chno="3",CGTN Spanish
 https://amg01314-cgtn-amg01314c3-rakuten-uk-1318.playouts.now.amagi.tv/cgtn-es-rakuten/playlist.m3u8
-#EXTINF:-1 tvg-id="4" tvg-chno="4",Crímenes Reales (1080p)
+#EXTINF:-1 tvg-id="ch_4" tvg-name="Crímenes Reales" tvg-chno="4",Crímenes Reales
 https://amg01796-amg01796c13-rakuten-gb-6739.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="5" tvg-chno="5",Grjngo Spain (720p)
+#EXTINF:-1 tvg-id="ch_5" tvg-name="Grjngo Spain" tvg-chno="5",Grjngo Spain
 https://amogo-networx-grjngopelculasdeloeste-1-es.rakuten.wurl.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="6" tvg-chno="6",Ideas en 5 minutos (1080p)
+#EXTINF:-1 tvg-id="ch_6" tvg-name="Ideas en 5 minutos" tvg-chno="6",Ideas en 5 minutos
 https://soul-5mincraftspa-rakuten.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="7" tvg-chno="7",Mr. Bean Anime Spain (1080p)
+#EXTINF:-1 tvg-id="ch_7" tvg-name="Mr. Bean Anime Spain" tvg-chno="7",Mr. Bean Anime Spain
 https://amg00627-amg00627c30-rakuten-es-3990.playouts.now.amagi.tv/playlist/amg00627-banijayfast-mrbeanescc-rakutenes/playlist.m3u8
-#EXTINF:-1 tvg-id="8" tvg-chno="8",MyTime movie network Spain (1080p)
+#EXTINF:-1 tvg-id="ch_8" tvg-name="MyTime movie network Spain" tvg-chno="8",MyTime movie network Spain
 https://appletree-mytimespain-rakuten.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="9" tvg-chno="9",Nature Time (1080p)
+#EXTINF:-1 tvg-id="ch_9" tvg-name="Nature Time" tvg-chno="9",Nature Time
 https://amg00090-amgnaturetimeemea-rakuten.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="10" tvg-chno="10",TOP Barça Spain (1080p)
+#EXTINF:-1 tvg-id="ch_10" tvg-name="TOP Barça Spain" tvg-chno="10",TOP Barça Spain
 https://amg17560-fcb-amg17560c2-rakuten-es-4889.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="11" tvg-chno="11",Travelxp Spain (720p)
+#EXTINF:-1 tvg-id="ch_11" tvg-name="Travelxp Spain" tvg-chno="11",Travelxp Spain
 https://travelxp-travelxp-5-eu.rakuten.wurl.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="12" tvg-chno="12",Vevo Pop Spain (1080p)
+#EXTINF:-1 tvg-id="ch_12" tvg-name="Vevo Pop Spain" tvg-chno="12",Vevo Pop Spain
 https://amg00056-amg00056c10-rakuten-es-3242.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="13" tvg-chno="13",Wonder (1080p)
+#EXTINF:-1 tvg-id="ch_13" tvg-name="Wonder" tvg-chno="13",Wonder
 https://lds-wonder-rakuten.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="14" tvg-chno="14",Zylo Cine Friki (1080p)
+#EXTINF:-1 tvg-id="ch_14" tvg-name="Zylo Cine Friki" tvg-chno="14",Zylo Cine Friki
 https://d2mr4fu91mjx9m.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-rb0tx75ojbc5u/CineFriki_ES.m3u8
-#EXTINF:-1 tvg-id="15" tvg-chno="15",Zylo Cine Western (1080p)
+#EXTINF:-1 tvg-id="ch_15" tvg-name="Zylo Cine Western" tvg-chno="15",Zylo Cine Western
 https://d2nq34q0i1r3la.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-awohw8g217ho8/CineWestern_ES.m3u8
-#EXTINF:-1 tvg-id="16" tvg-chno="16",Zylo Todo Novelas (1080p)
+#EXTINF:-1 tvg-id="ch_16" tvg-name="Zylo Todo Novelas" tvg-chno="16",Zylo Todo Novelas
 https://dtsszjrztq9ti.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-yshah5p4v45g1/ToDoNovelas_ES.m3u8

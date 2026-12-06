@@ -1,97 +1,97 @@
 #EXTM3U x-tvg-url="https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz"
-#EXTINF:-1 tvg-id="1" tvg-chno="1",Ax Men (720p)
+#EXTINF:-1 tvg-id="ch_1" tvg-name="Ax Men" tvg-chno="1",Ax Men
 https://36dc2f37.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWdiX0F4TWVuX0hMUw/playlist.m3u8
-#EXTINF:-1 tvg-id="2" tvg-chno="2",Baby Shark TV (720p)
+#EXTINF:-1 tvg-id="ch_2" tvg-name="Baby Shark TV" tvg-chno="2",Baby Shark TV
 https://newidco-babysharktv-1-eu.rakuten.wurl.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="3" tvg-chno="3",Cosmic Frontiers (1080p)
+#EXTINF:-1 tvg-id="ch_3" tvg-name="Cosmic Frontiers" tvg-chno="3",Cosmic Frontiers
 https://amg00376-magellan-amg00376c14-rakuten-uk-1694.playouts.now.amagi.tv/playlist/amg00376-magellantv-spacesciencenowcauk-rakutenuk/playlist.m3u8
-#EXTINF:-1 tvg-id="4" tvg-chno="4",Curiosity Now (1080p)
+#EXTINF:-1 tvg-id="ch_4" tvg-name="Curiosity Now" tvg-chno="4",Curiosity Now
 https://amg00170-curiositystream-amg00170c3-rakuten-us-2289.playouts.now.amagi.tv/playlist/amg00170-curiositystreamllcfast-curiositynowrow-rakutenus/playlist.m3u8
-#EXTINF:-1 tvg-id="5" tvg-chno="5",Deal or No Deal (1080p)
+#EXTINF:-1 tvg-id="ch_5" tvg-name="Deal or No Deal" tvg-chno="5",Deal or No Deal
 https://deal-or-no-deal-rakuten.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="6" tvg-chno="6",Dog The Bounty Hunter [Geo-blocked] (1080p)
+#EXTINF:-1 tvg-id="ch_6" tvg-name="Dog The Bounty Hunter" tvg-chno="6",Dog The Bounty Hunter
 https://amg00276-amg00276c11-rakuten-uk-3446.playouts.now.amagi.tv/playlist/amg00276-aetelevisionnetworksfast-dogthebountyhunterall-rakutenuk/playlist.m3u8
-#EXTINF:-1 tvg-id="7" tvg-chno="7",Flipping Nation (720p)
+#EXTINF:-1 tvg-id="ch_7" tvg-name="Flipping Nation" tvg-chno="7",Flipping Nation
 https://a64543d5.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWdiX0ZsaXBwaW5nTmF0aW9uX0hMUw/playlist.m3u8
-#EXTINF:-1 tvg-id="8" tvg-chno="8",GB News (1080p)
+#EXTINF:-1 tvg-id="ch_8" tvg-name="GB News" tvg-chno="8",GB News
 https://rakutenaa-lightning-gbnews-rakuten-ccoa9.amagi.tv/playlist/rakutenAA-lightning-gbnews-rakuten/playlist.m3u8
-#EXTINF:-1 tvg-id="9" tvg-chno="9",Great British Menu (720p)
+#EXTINF:-1 tvg-id="ch_9" tvg-name="Great British Menu" tvg-chno="9",Great British Menu
 https://all3media-great-british-menu-1-gb.rakuten.wurl.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="10" tvg-chno="10",Hardcore Pawn (1080p)
+#EXTINF:-1 tvg-id="ch_10" tvg-name="Hardcore Pawn" tvg-chno="10",Hardcore Pawn
 https://amg00627-amg00627c8-rakuten-uk-4801.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="11" tvg-chno="11",Haunt TV (1080p)
+#EXTINF:-1 tvg-id="ch_11" tvg-name="Haunt TV" tvg-chno="11",Haunt TV
 https://bamcahaunttvrakuten.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="12" tvg-chno="12",Hell's Kitchen (1080p)
+#EXTINF:-1 tvg-id="ch_12" tvg-name="Hell's Kitchen" tvg-chno="12",Hell's Kitchen
 https://itv-hellskitchen-rakuten.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="13" tvg-chno="13",Highway Thru Hell (1080p)
+#EXTINF:-1 tvg-id="ch_13" tvg-name="Highway Thru Hell" tvg-chno="13",Highway Thru Hell
 https://amg00627-amg00627c15-rakuten-uk-4803.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="14" tvg-chno="14",History Hit (1080p)
+#EXTINF:-1 tvg-id="ch_14" tvg-name="History Hit" tvg-chno="14",History Hit
 https://lds-timeline-rakuten.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="15" tvg-chno="15",History Hunters (1080p)
+#EXTINF:-1 tvg-id="ch_15" tvg-name="History Hunters" tvg-chno="15",History Hunters
 https://amg00841-amg00841c7-rakuten-uk-2820.playouts.now.amagi.tv/playlist/amg00841-aeemeafast-historyhuntersrakuten-rakutenuk/playlist.m3u8
-#EXTINF:-1 tvg-id="16" tvg-chno="16",Hoarders (720p)
+#EXTINF:-1 tvg-id="ch_16" tvg-name="Hoarders" tvg-chno="16",Hoarders
 https://8f2546fe.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWV1X0hvYXJkZXJzX0hMUw/playlist.m3u8
-#EXTINF:-1 tvg-id="17" tvg-chno="17",Homes Under Hammer (720p)
+#EXTINF:-1 tvg-id="ch_17" tvg-name="Homes Under Hammer" tvg-chno="17",Homes Under Hammer
 https://all3media-homes-under-the-hammer-1-gb.rakuten.wurl.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="18" tvg-chno="18",Hotel Inspector (1080p)
+#EXTINF:-1 tvg-id="ch_18" tvg-name="Hotel Inspector" tvg-chno="18",Hotel Inspector
 https://amg00654-itv-amg00654c4-rakuten-uk-5263.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="19" tvg-chno="19",I Survived (720p)
+#EXTINF:-1 tvg-id="ch_19" tvg-name="I Survived" tvg-chno="19",I Survived
 https://8e979536.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWdiX0lTdXJ2aXZlZF9ITFM/playlist.m3u8
-#EXTINF:-1 tvg-id="20" tvg-chno="20",Ice Road Truckers (720p)
+#EXTINF:-1 tvg-id="ch_20" tvg-name="Ice Road Truckers" tvg-chno="20",Ice Road Truckers
 https://6ffa57ba.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWdiX0ljZVJvYWRUcnVja2Vyc19ITFM/playlist.m3u8
-#EXTINF:-1 tvg-id="21" tvg-chno="21",INFAST (1080p)
+#EXTINF:-1 tvg-id="ch_21" tvg-name="INFAST" tvg-chno="21",INFAST
 https://lifestyle-rakuten.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="22" tvg-chno="22",Inside Crime (1080p)
+#EXTINF:-1 tvg-id="ch_22" tvg-name="Inside Crime" tvg-chno="22",Inside Crime
 https://aenetworks-insidecrime-rakuten.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="23" tvg-chno="23",Love Pets (1080p)
+#EXTINF:-1 tvg-id="ch_23" tvg-name="Love Pets" tvg-chno="23",Love Pets
 https://rakutenaa-blueskyent-lovepetsemea-rakuten-ikc4q.amagi.tv/playlist/rakutenAA-blueskyent-lovepetsemea-rakuten/playlist.m3u8
-#EXTINF:-1 tvg-id="24" tvg-chno="24",Mr. Bean Anime (1080p)
+#EXTINF:-1 tvg-id="ch_24" tvg-name="Mr. Bean Anime" tvg-chno="24",Mr. Bean Anime
 https://amg00627-amg00627c28-rakuten-uk-3984.playouts.now.amagi.tv/playlist/amg00627-banijayfast-mrbeanukcc-rakutenuk/playlist.m3u8
-#EXTINF:-1 tvg-id="25" tvg-chno="25",Mystery TV (1080p)
+#EXTINF:-1 tvg-id="ch_25" tvg-name="Mystery TV" tvg-chno="25",Mystery TV
 https://aenetworks-mysterytv-rakuten.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="26" tvg-chno="26",Mythbusters (1080p)
+#EXTINF:-1 tvg-id="ch_26" tvg-name="Mythbusters" tvg-chno="26",Mythbusters
 https://amg00627-amg00627c14-rakuten-uk-4802.playouts.now.amagi.tv/index.m3u8
-#EXTINF:-1 tvg-id="27" tvg-chno="27",MyTime Movie Network (1080p)
+#EXTINF:-1 tvg-id="ch_27" tvg-name="MyTime Movie Network" tvg-chno="27",MyTime Movie Network
 https://appletree-mytimeuk-rakuten.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="28" tvg-chno="28",Ninja Warrior (1080p)
+#EXTINF:-1 tvg-id="ch_28" tvg-name="Ninja Warrior" tvg-chno="28",Ninja Warrior
 https://amg00654-itv-amg00654c27-rakuten-uk-5295.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="29" tvg-chno="29",Now 70s (720p)
+#EXTINF:-1 tvg-id="ch_29" tvg-name="Now 70s" tvg-chno="29",Now 70s
 https://lightning-now70s-rakuten.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="30" tvg-chno="30",Now 80s (720p)
+#EXTINF:-1 tvg-id="ch_30" tvg-name="Now 80s" tvg-chno="30",Now 80s
 https://lightning-now80s-rakuten.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="31" tvg-chno="31",NOW Rock (480p)
+#EXTINF:-1 tvg-id="ch_31" tvg-name="NOW Rock" tvg-chno="31",NOW Rock
 https://lightning-now90s-rakuten.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="32" tvg-chno="32",NTD TV English (1080p)
+#EXTINF:-1 tvg-id="ch_32" tvg-name="NTD TV English" tvg-chno="32",NTD TV English
 https://amg17596-ntdtv-amg17596c1-rakuten-gb-6741.playouts.now.amagi.tv/playlist/amg17596-newtangdynastytelevision-ntdtv-rakutengb/playlist.m3u8
-#EXTINF:-1 tvg-id="33" tvg-chno="33",Pop (1080p)
+#EXTINF:-1 tvg-id="ch_33" tvg-name="Pop" tvg-chno="33",Pop
 https://narrative-popkids-rakuten.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="34" tvg-chno="34",Real Crime Beta (1080p)
+#EXTINF:-1 tvg-id="ch_34" tvg-name="Real Crime Beta" tvg-chno="34",Real Crime Beta
 https://lds-realcrimebeta-rakuten.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="35" tvg-chno="35",Real Wild (1080p)
+#EXTINF:-1 tvg-id="ch_35" tvg-name="Real Wild" tvg-chno="35",Real Wild
 https://lds-realwild-rakuten.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="36" tvg-chno="36",Red Bull TV UK (1080p)
+#EXTINF:-1 tvg-id="ch_36" tvg-name="Red Bull TV UK" tvg-chno="36",Red Bull TV UK
 https://e7c8f7d5.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWdiX1JlZEJ1bGxUVi0xX0hMUw/playlist.m3u8
-#EXTINF:-1 tvg-id="37" tvg-chno="37",Strongman (720p)
+#EXTINF:-1 tvg-id="ch_37" tvg-name="Strongman" tvg-chno="37",Strongman
 https://rightsboosterltd-scl-1-eu.rakuten.wurl.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="38" tvg-chno="38",Tastemade (1080p)
+#EXTINF:-1 tvg-id="ch_38" tvg-name="Tastemade" tvg-chno="38",Tastemade
 https://rakutenaa-tm-intl-aus-rakuten-eu-n1gtg.amagi.tv/playlist/rakutenAA-tm-intl-aus-rakuten-eu/playlist.m3u8
-#EXTINF:-1 tvg-id="39" tvg-chno="39",Tennis Channel (720p)
+#EXTINF:-1 tvg-id="ch_39" tvg-name="Tennis Channel" tvg-chno="39",Tennis Channel
 https://tennischannelintl-rakuten.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="40" tvg-chno="40",Tennis+ (1080p)
+#EXTINF:-1 tvg-id="ch_40" tvg-name="Tennis+" tvg-chno="40",Tennis+
 https://amg01935-amg01935c1-amgplt0165.playout.now3.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="41" tvg-chno="41",The Chat Show Channel (1080p)
+#EXTINF:-1 tvg-id="ch_41" tvg-name="The Chat Show Channel" tvg-chno="41",The Chat Show Channel
 https://amg00426-lds-amg00426c11-rakuten-uk-3888.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="42" tvg-chno="42",The Design Network (1080p)
+#EXTINF:-1 tvg-id="ch_42" tvg-name="The Design Network" tvg-chno="42",The Design Network
 https://amg00441-amg00441c1-rakuten-us-6050.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="43" tvg-chno="43",Tiny Pop (1080p)
+#EXTINF:-1 tvg-id="ch_43" tvg-name="Tiny Pop" tvg-chno="43",Tiny Pop
 https://amg01753-narrativeuk-amg01753c1-rakuten-uk-2339.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="44" tvg-chno="44",True Lives (1080p)
+#EXTINF:-1 tvg-id="ch_44" tvg-name="True Lives" tvg-chno="44",True Lives
 https://amg00654-itv-amg00654c7-rakuten-uk-1282.playouts.now.amagi.tv/playlist/amg00654-itvstudiosfast-truelives-rakutenuk/playlist.m3u8
-#EXTINF:-1 tvg-id="45" tvg-chno="45",Vevo Hip-Hop & R&B (1080p)
+#EXTINF:-1 tvg-id="ch_45" tvg-name="Vevo Hip-Hop & R&B" tvg-chno="45",Vevo Hip-Hop & R&B
 https://amg00056-amg00056c26-rakuten-uk-3236.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="46" tvg-chno="46",Waterbear (1080p)
+#EXTINF:-1 tvg-id="ch_46" tvg-name="Waterbear" tvg-chno="46",Waterbear
 https://waterbear-waterbear-rakuten.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="47" tvg-chno="47",Wicked Tuna (1080p)
+#EXTINF:-1 tvg-id="ch_47" tvg-name="Wicked Tuna" tvg-chno="47",Wicked Tuna
 https://amg00353-amg00353c25-rakuten-us-4896.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="48" tvg-chno="48",World War TV (1080p)
+#EXTINF:-1 tvg-id="ch_48" tvg-name="World War TV" tvg-chno="48",World War TV
 https://aenetworks-worldwartv-rakuten.amagi.tv/playlist.m3u8
