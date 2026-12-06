@@ -102,14 +102,19 @@ MANUAL_ALIASES = {
     "cinethriller": ["cinethriller", "thrillermovies"],
     "cineespanol": ["cineespanol", "spanishmovies"],
     "family": ["family"],
+    "ideasen5minutos": ["5minutecrafts", "ideasen5minutos", "5minutecraftsespanol"],
+    "mrbeananime": ["mrbean", "mrbeananime", "mrbeananimated"],
+    "mytimemovienetwork": ["mytimemovienetwork", "mytime"],
+    "travelxp": ["travelxp"],
+    "vevopop": ["vevopop"],
 }
 
 CATEGORY_RULES = [
-    ("Infantil y Anime", ("bob esponja", "barbie", "heidi", "icarly", "tortugas ninja", "pitufos", "junior", "monster high", "rugrats", "winx", "kids", "teen", "dragon ball", "caballeros del zodiaco", "lupin", "anime", "reino infantil", "érase una vez", "baby", "pocoyo", "caillou", "family", "supertoons", "ducktv", "pingu")),
+    ("Infantil y Anime", ("bob esponja", "barbie", "heidi", "icarly", "tortugas ninja", "pitufos", "junior", "monster high", "rugrats", "winx", "kids", "teen", "dragon ball", "caballeros del zodiaco", "lupin", "anime", "reino infantil", "érase una vez", "baby", "pocoyo", "caillou", "family", "supertoons", "ducktv", "pingu", "mr. bean", "mr bean")),
     ("Cine", ("cine", "películas", "peliculas", "sensacine", "thriller", "horror", "gore", "western", "zombies", "sci-fi", "psycho", "catástrofes", "romance", "acción", "accion", "drama", "grjngo", "mocro", "dark matter", "runtime", "cines verdi", "flou cine", "planet horror", "mytime")),
-    ("Deportes", ("fifa", "realmadrid", "barça", "barca", "ufc", "snooker", "darts", "deportes", "sport", "motorsport", "red bull", "world poker", "wpt", "billar", "tennis", "golf", "trace sport", "fuel tv", "hard knocks", "pbr", "glory")),
+    ("Deportes", ("fifa", "realmadrid", "barça", "barca", "ufc", "snooker", "darts", "deportes", "sport", "motorsport", "red bull", "world poker", "wpt", "billar", "tennis", "golf", "trace sport", "fuel tv", "hard knocks", "pbr", "glory", "top gear")),
     ("Noticias", ("actualidad", "cnn", "euronews", "news", "noticias", "bloomberg", "reuters", "france 24", "dw", "africanews", "ticker")),
-    ("Documentales y Estilo", ("historia", "crimen", "true crime", "paranormal", "alien", "animales", "nature", "cocina", "diseño", "el mueble", "motor", "gasolina", "space", "cazasubastas", "ciudadanos", "vestido", "fiebre del jade", "documental", "travel", "viajes", "fashion", "hola", "hello", "gusto", "tastemade", "bon appétit", "waterbear", "love nature", "wild")),
+    ("Documentales y Estilo", ("historia", "crimen", "true crime", "paranormal", "alien", "animales", "nature", "cocina", "diseño", "el mueble", "motor", "gasolina", "space", "cazasubastas", "ciudadanos", "vestido", "fiebre del jade", "documental", "travel", "viajes", "fashion", "hola", "hello", "gusto", "tastemade", "bon appétit", "waterbear", "love nature", "wild", "ideas en 5 minutos", "wonder")),
     ("Comedia y Reality", ("comedia", "south park", "mtv", "gipsy", "alaska", "top model", "verguenza", "vergüenza", "catfish", "dating", "jerseys", "teen mom", "embarazada", "failarmy", "just for laughs", "people are awesome", "pet collective", "reality", "crimen e investigación")),
     ("Música", ("metal", "music", "música", "rock", "hits", "qwest", "stingray", "clubbing", "deluxe", "trace urban", "trace latina", "vevo")),
 ]
@@ -145,6 +150,7 @@ def normalize_name(name):
     cleaned = re.sub(r"\s*\([^)]*\)|\s*\[[^\]]*\]", "", name)
     cleaned = re.sub(r"^(pluto|rakuten)\s*tv\s*", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\s+de\s+(pluto|rakuten)\s*tv$", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s+(spain|españa|espana|es)$", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"^(el|la|los|las)\s+", "", cleaned, flags=re.IGNORECASE)
     cleaned = strip_accents(cleaned.lower())
     return re.sub(r"[^a-z0-9]", "", cleaned)
@@ -417,4 +423,4 @@ if __name__ == "__main__":
     for temp_file in ("raw_es_pluto.xml.gz", "raw_uk_pluto.xml.gz", "raw_es_ripper.xml.gz", "raw_rakuten.xml.gz"):
         if os.path.exists(temp_file):
             os.remove(temp_file)
-                    
+            
