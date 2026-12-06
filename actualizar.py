@@ -79,6 +79,40 @@ MANUAL_ALIASES = {
     "matteljunior": ["junior", "matteljunior"],
 }
 
+CATEGORY_RULES = [
+    ("Infantil y Anime", ("bob esponja", "barbie", "heidi", "icarly", "tortugas ninja", "pitufos", "junior", "monster high", "rugrats", "winx", "kids", "teen", "dragon ball", "caballeros del zodiaco", "lupin", "anime", "reino infantil", "érase una vez")),
+    ("Cine", ("cine", "sensacine", "thrillers", "horror", "gore", "western", "zombies", "sci-fi", "psycho", "catástrofes")),
+    ("Deportes", ("fifa", "realmadrid", "barça", "barca", "ufc", "snooker", "darts", "deportes", "sport")),
+    ("Noticias", ("actualidad", "cnn", "euronews", "news", "noticias")),
+    ("Documentales y Estilo", ("historia", "crimen", "true crime", "paranormal", "alien", "animales", "nature", "cocina", "diseño", "el mueble", "motor", "gasolina", "space", "cazasubastas", "ciudadanos", "vestido", "fiebre del jade")),
+    ("Comedia y Reality", ("comedia", "south park", "mtv", "gipsy", "alaska", "top model", "verguenza", "vergüenza", "catfish", "dating", "jerseys", "teen mom", "embarazada")),
+    ("Música", ("metal", "music", "música", "rock", "hits")),
+]
+
+def detect_category(name, orig_extinf):
+    low = name.lower()
+    for cat, keywords in CATEGORY_RULES:
+        if any(kw in low for kw in keywords):
+            return cat
+    grp_match = re.search(r'group-title="([^"]*)"', orig_extinf)
+    if grp_match and grp_match.group(1).strip():
+        g = grp_match.group(1).strip().split(";")[0]
+        translations = {
+            "Movies": "Cine",
+            "Series": "Series",
+            "Kids": "Infantil y Anime",
+            "Animation": "Infantil y Anime",
+            "Sports": "Deportes",
+            "News": "Noticias",
+            "Documentary": "Documentales y Estilo",
+            "Lifestyle": "Documentales y Estilo",
+            "Comedy": "Comedia y Reality",
+            "Entertainment": "Comedia y Reality",
+            "Music": "Música",
+        }
+        return translations.get(g, "Series")
+    return "Series"
+
 def strip_accents(text):
     return "".join(c for c in unicodedata.normalize("NFD", text) if unicodedata.category(c) != "Mn")
 
@@ -272,6 +306,7 @@ def process_playlist(filename, cfg, blacklist, ripper_data):
             ch_num = str(ch_counter)
             ch_counter += 1
             epg_id = f"ch_{ch_num}"
+            category = detect_category(clean_name, extinf)
 
             match = lookup_value(clean_name, base_active)
             source_tag = "base"
@@ -294,7 +329,7 @@ def process_playlist(filename, cfg, blacklist, ripper_data):
                 }
 
             final_logo = logo if logo else (match.get("logo", "") if match else "")
-            attrs = f' tvg-id="{epg_id}" tvg-name="{clean_name}" tvg-chno="{ch_num}"'
+            attrs = f' tvg-id="{epg_id}" tvg-name="{clean_name}" tvg-chno="{ch_num}" group-title="{category}"'
             if final_logo:
                 attrs += f' tvg-logo="{final_logo}"'
 
@@ -336,4 +371,4 @@ if __name__ == "__main__":
 
     if os.path.exists("raw_es_ripper.xml.gz"):
         os.remove("raw_es_ripper.xml.gz")
-        
+            
