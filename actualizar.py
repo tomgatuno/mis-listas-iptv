@@ -1,3 +1,4 @@
+import difflib
 import gzip
 import re
 import unicodedata
@@ -54,22 +55,9 @@ LATAM_MARKERS = (
     "@latam", "@mexico", "@argentina", "(latam)", "[latam]"
 )
 
-# Palabras clave / alias para emparejar canales con distinto nombre en Pluto España
-KEYWORDS_MAP = {
-    "zodiaco": ["zodiaco", "saintseiya", "anime"],
-    "saintseiya": ["zodiaco", "saintseiya", "anime"],
-    "tortugas": ["tortugas", "tmnt"],
-    "murdoch": ["murdoch"],
-    "pitufos": ["pitufos", "smurfs"],
-    "gipsy": ["gipsy"],
-    "icarly": ["icarly"],
-    "jade": ["jade"],
-    "reinoinfantil": ["reinoinfantil"],
-    "historiayvida": ["historiayvida", "historia"],
-    "fifa": ["fifa"],
-    "lupin": ["lupin"],
-    "medium": ["medium"],
-    "junior": ["junior"],
+MANUAL_ALIASES = {
+    "loscaballerosdelzodiaco": ["saintseiya", "caballerosdelzodiaco", "anime"],
+    "caballerosdelzodiaco": ["saintseiya", "caballerosdelzodiaco", "anime"],
 }
 
 def strip_accents(text):
@@ -78,6 +66,7 @@ def strip_accents(text):
 def normalize_name(name):
     cleaned = re.sub(r"\s*\([^)]*\)|\s*\[[^\]]*\]", "", name)
     cleaned = re.sub(r"^pluto\s*tv\s*", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s+de\s+pluto\s*tv$", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"^(el|la|los|las)\s+", "", cleaned, flags=re.IGNORECASE)
     cleaned = strip_accents(cleaned.lower())
     return re.sub(r"[^a-z0-9]", "", cleaned)
@@ -94,42 +83,51 @@ def download_epgs():
 
 def build_channel_map(gz_path):
     if not gz_path:
-        return {}
+        return {}, []
     try:
         with open(gz_path, "rb") as f:
             xml_bytes = gzip.decompress(f.read())
         root = ET.fromstring(xml_bytes)
         mapping = {}
+        raw_list = []
         for ch in root.findall("channel"):
             cid = ch.attrib.get("id", "")
             for dn in ch.findall("display-name"):
                 if dn.text and cid:
-                    mapping[normalize_name(dn.text)] = cid
-        print(f"[{gz_path}] Canales cargados en XML: {len(mapping)}")
-        return mapping
+                    norm = normalize_name(dn.text)
+                    mapping[norm] = cid
+                    raw_list.append(f"{dn.text} -> {cid}")
+        print(f"=== CANALES EN {gz_path} ({len(raw_list)}) ===")
+        for item in sorted(raw_list):
+            print("  XML:", item)
+        return mapping, list(mapping.keys())
     except Exception as e:
         print(f"Error leyendo {gz_path}: {e}")
-        return {}
+        return {}, []
 
-def find_best_id(norm_name, epg_map):
-    if not norm_name or not epg_map:
+def find_best_id(raw_name, epg_map, xml_keys):
+    norm = normalize_name(raw_name)
+    if not norm or not epg_map:
         return None
-    if norm_name in epg_map:
-        return epg_map[norm_name]
+    if norm in epg_map:
+        return epg_map[norm]
 
-    # Buscar por palabras clave / alias
-    for trigger, targets in KEYWORDS_MAP.items():
-        if trigger in norm_name:
-            for target in targets:
-                for xml_name, cid in epg_map.items():
-                    if target in xml_name:
-                        return cid
+    for alias in MANUAL_ALIASES.get(norm, []):
+        if alias in epg_map:
+            return epg_map[alias]
+        for k in xml_keys:
+            if alias in k:
+                return epg_map[k]
 
-    # Búsqueda por contención mutua (mínimo 5 caracteres)
-    if len(norm_name) >= 5:
-        for xml_name, cid in epg_map.items():
-            if len(xml_name) >= 5 and (norm_name in xml_name or xml_name in norm_name):
-                return cid
+    if len(norm) >= 4:
+        for k in xml_keys:
+            if len(k) >= 4 and (norm in k or k in norm):
+                return epg_map[k]
+
+    close = difflib.get_close_matches(norm, xml_keys, n=1, cutoff=0.72)
+    if close:
+        return epg_map[close[0]]
+
     return None
 
 def load_blacklist():
@@ -142,12 +140,12 @@ def load_blacklist():
 def clean_playlist(filename, cfg, blacklist):
     req = urllib.request.Request(cfg["url"], headers=BROWSER_HEADERS)
     raw_lines = urllib.request.urlopen(req, timeout=30).read().decode("utf-8").splitlines()
-    epg_map = build_channel_map(cfg.get("local_epg"))
+    epg_map, xml_keys = build_channel_map(cfg.get("local_epg"))
 
     output = [f'#EXTM3U x-tvg-url="{cfg["epg"]}"']
     seen_names = set()
     seen_urls = set()
-    matched_count = 0
+    unmatched = []
 
     i = 0
     while i < len(raw_lines):
@@ -174,15 +172,14 @@ def clean_playlist(filename, cfg, blacklist):
             if base_name in seen_names:
                 continue
 
-            matched_id = find_best_id(normalize_name(name), epg_map)
+            matched_id = find_best_id(name, epg_map, xml_keys)
             if matched_id:
-                matched_count += 1
                 if 'tvg-id="' in extinf:
                     extinf = re.sub(r'tvg-id="[^"]*"', f'tvg-id="{matched_id}"', extinf)
                 else:
                     extinf = extinf.replace("#EXTINF:-1", f'#EXTINF:-1 tvg-id="{matched_id}"', 1)
             elif epg_map:
-                # Si usamos el XML propio de Pluto y este canal no existe en él, vaciamos tvg-id para evitar guías falsas
+                unmatched.append(name)
                 extinf = re.sub(r'tvg-id="[^"]*"', 'tvg-id=""', extinf)
 
             seen_names.add(base_name)
@@ -192,7 +189,11 @@ def clean_playlist(filename, cfg, blacklist):
         else:
             i += 1
 
-    print(f"[{filename}] Total canales: {len(seen_names)} | Con EPG emparejado: {matched_count}")
+    if unmatched:
+        print(f"=== SIN COINCIDENCIA EN {filename} ({len(unmatched)}) ===")
+        for u in unmatched:
+            print("  SIN EPG:", u)
+
     with open(filename, "w", encoding="utf-8") as f:
         f.write("\n".join(output) + "\n")
 
