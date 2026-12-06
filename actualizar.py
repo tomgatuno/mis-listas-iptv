@@ -10,13 +10,12 @@ BROWSER_HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
     "Accept": "*/*",
     "Accept-Language": "es-ES,es;q=0.9,en;q=0.8",
-    "Referer": "https://i.mjh.nz/",
 }
 
 EPG_URLS = {
     "es_pluto": "https://i.mjh.nz/PlutoTV/es.xml.gz",
     "uk_pluto": "https://i.mjh.nz/PlutoTV/gb.xml.gz",
-    "all_pluto": "https://i.mjh.nz/PlutoTV/all.xml.gz",
+    "es_ripper": "https://epgshare01.online/epgshare01/epg_ripper_ES1.xml.gz",
 }
 
 SOURCES = {
@@ -25,15 +24,15 @@ SOURCES = {
         "epg": "https://raw.githubusercontent.com/tomgatuno/mis-listas-iptv/main/es_pluto_epg.xml.gz",
         "raw_epg": "raw_es_pluto.xml.gz",
         "out_epg": "es_pluto_epg.xml.gz",
-        "use_all_fallback": True,
+        "use_ripper_fallback": True,
         "filter_latam": True,
     },
     "es_rakuten.m3u": {
         "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/es_rakuten.m3u",
-        "epg": "https://epg.kanya.io/es/guide.xml.gz",
+        "epg": "https://raw.githubusercontent.com/tomgatuno/mis-listas-iptv/main/es_pluto_epg.xml.gz",
         "raw_epg": None,
         "out_epg": None,
-        "use_all_fallback": False,
+        "use_ripper_fallback": False,
         "filter_latam": True,
     },
     "uk_pluto.m3u": {
@@ -41,23 +40,23 @@ SOURCES = {
         "epg": "https://raw.githubusercontent.com/tomgatuno/mis-listas-iptv/main/uk_pluto_epg.xml.gz",
         "raw_epg": "raw_uk_pluto.xml.gz",
         "out_epg": "uk_pluto_epg.xml.gz",
-        "use_all_fallback": False,
+        "use_ripper_fallback": False,
         "filter_latam": False,
     },
     "uk_rakuten.m3u": {
         "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/uk_rakuten.m3u",
-        "epg": "https://epg.kanya.io/uk/guide.xml.gz",
+        "epg": "https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz",
         "raw_epg": None,
         "out_epg": None,
-        "use_all_fallback": False,
+        "use_ripper_fallback": False,
         "filter_latam": False,
     },
     "uk_samsung.m3u": {
         "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/uk_samsung.m3u",
-        "epg": "https://epg.kanya.io/uk/guide.xml.gz",
+        "epg": "https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz",
         "raw_epg": None,
         "out_epg": None,
-        "use_all_fallback": False,
+        "use_ripper_fallback": False,
         "filter_latam": False,
     },
 }
@@ -70,6 +69,10 @@ LATAM_MARKERS = (
 MANUAL_ALIASES = {
     "loscaballerosdelzodiaco": ["saintseiya", "caballerosdelzodiaco", "anime"],
     "caballerosdelzodiaco": ["saintseiya", "caballerosdelzodiaco", "anime"],
+    "lastortugasninja": ["tortugasninja", "tmnt"],
+    "losgipsykings": ["gipsykings"],
+    "lospitufos": ["pitufos", "smurfs"],
+    "losmisteriosdemurdoch": ["misteriosdemurdoch", "murdoch"],
 }
 
 def strip_accents(text):
@@ -85,7 +88,10 @@ def normalize_name(name):
 
 def download_file(url, dest_path):
     try:
-        req = urllib.request.Request(url, headers=BROWSER_HEADERS)
+        headers = dict(BROWSER_HEADERS)
+        if "i.mjh.nz" in url:
+            headers["Referer"] = "https://i.mjh.nz/"
+        req = urllib.request.Request(url, headers=headers)
         data = urllib.request.urlopen(req, timeout=60).read()
         gzip.decompress(data)
         with open(dest_path, "wb") as f:
@@ -113,7 +119,6 @@ def parse_xml_gz(gz_path):
             for dn in ch.findall("display-name"):
                 if dn.text and cid:
                     norm = normalize_name(dn.text)
-                    # Priorizar canales que sí tienen programas
                     if norm not in mapping or (has_progs and not mapping[norm]["has_progs"]):
                         mapping[norm] = {"id": cid, "logo": logo, "has_progs": has_progs}
         return root, mapping, channels_with_progs
@@ -140,7 +145,7 @@ def find_best_match(raw_name, epg_map, xml_keys):
             if len(k) >= 4 and (norm in k or k in norm):
                 return epg_map[k]
 
-    close = difflib.get_close_matches(norm, xml_keys, n=1, cutoff=0.72)
+    close = difflib.get_close_matches(norm, xml_keys, n=1, cutoff=0.75)
     if close:
         return epg_map[close[0]]
 
@@ -153,15 +158,15 @@ def load_blacklist():
     except FileNotFoundError:
         return []
 
-def process_playlist(filename, cfg, blacklist, all_data):
+def process_playlist(filename, cfg, blacklist, ripper_data):
     req = urllib.request.Request(cfg["url"], headers=BROWSER_HEADERS)
     raw_lines = urllib.request.urlopen(req, timeout=30).read().decode("utf-8").splitlines()
 
-    base_root, base_map, base_progs = parse_xml_gz(cfg.get("raw_epg"))
+    base_root, base_map, _ = parse_xml_gz(cfg.get("raw_epg"))
     base_keys = list(base_map.keys())
 
-    all_root, all_map, all_progs = all_data if cfg.get("use_all_fallback") else (None, {}, set())
-    all_keys = list(all_map.keys())
+    rip_root, rip_map, _ = ripper_data if cfg.get("use_ripper_fallback") else (None, {}, set())
+    rip_keys = list(rip_map.keys())
 
     output = [f'#EXTM3U x-tvg-url="{cfg["epg"]}"']
     seen_names = set()
@@ -194,14 +199,12 @@ def process_playlist(filename, cfg, blacklist, all_data):
                 continue
 
             match = find_best_match(name, base_map, base_keys)
-            # Si no está en es.xml.gz o no tiene programas ahí, buscar en all.xml.gz
-            if (not match or not match["has_progs"]) and all_map:
-                fb = find_best_match(name, all_map, all_keys)
+            # Si no está en es.xml.gz o no tiene programas ahí, buscar en epg_ripper_ES1.xml.gz
+            if (not match or not match["has_progs"]) and rip_map:
+                fb = find_best_match(name, rip_map, rip_keys)
                 if fb and fb["has_progs"]:
-                    # Conservar el logo español si existía
-                    if match and match["logo"]:
-                        fb = {"id": fb["id"], "logo": match["logo"], "has_progs": True}
-                    match = fb
+                    logo = match["logo"] if (match and match["logo"]) else fb["logo"]
+                    match = {"id": fb["id"], "logo": logo, "has_progs": True}
                     extra_cids_needed.add(fb["id"])
 
             if match:
@@ -228,39 +231,36 @@ def process_playlist(filename, cfg, blacklist, all_data):
     with open(filename, "w", encoding="utf-8") as f:
         f.write("\n".join(output) + "\n")
 
-    # Generar el XML EPG final fusionando los canales/programas extra necesarios desde all.xml.gz
     out_epg = cfg.get("out_epg")
     if out_epg and base_root is not None:
-        if extra_cids_needed and all_root is not None:
+        if extra_cids_needed and rip_root is not None:
             existing_cids = {ch.attrib.get("id", "") for ch in base_root.findall("channel")}
-            for ch in all_root.findall("channel"):
+            for ch in rip_root.findall("channel"):
                 cid = ch.attrib.get("id", "")
                 if cid in extra_cids_needed and cid not in existing_cids:
                     base_root.append(ch)
-            for prog in all_root.findall("programme"):
+            for prog in rip_root.findall("programme"):
                 if prog.attrib.get("channel", "") in extra_cids_needed:
                     base_root.append(prog)
-            print(f"[{out_epg}] Rellenados {len(extra_cids_needed)} canales desde all.xml.gz")
+            print(f"[{out_epg}] Rellenados {len(extra_cids_needed)} canales desde epg_ripper_ES1.xml.gz")
 
         xml_out = ET.tostring(base_root, encoding="utf-8", xml_declaration=True)
         with gzip.open(out_epg, "wb") as f:
             f.write(xml_out)
 
-    # Limpiar archivos temporales para no subir archivos gigantes al repo
-    for tmp in (cfg.get("raw_epg"), "raw_all_pluto.xml.gz"):
-        if tmp and os.path.exists(tmp):
-            os.remove(tmp)
+    if cfg.get("raw_epg") and os.path.exists(cfg["raw_epg"]):
+        os.remove(cfg["raw_epg"])
 
 if __name__ == "__main__":
     download_file(EPG_URLS["es_pluto"], "raw_es_pluto.xml.gz")
     download_file(EPG_URLS["uk_pluto"], "raw_uk_pluto.xml.gz")
-    download_file(EPG_URLS["all_pluto"], "raw_all_pluto.xml.gz")
+    download_file(EPG_URLS["es_ripper"], "raw_es_ripper.xml.gz")
 
-    all_data = parse_xml_gz("raw_all_pluto.xml.gz")
+    ripper_data = parse_xml_gz("raw_es_ripper.xml.gz")
     bl = load_blacklist()
 
     for fname, config in SOURCES.items():
-        process_playlist(fname, config, bl, all_data)
+        process_playlist(fname, config, bl, ripper_data)
 
-    if os.path.exists("raw_all_pluto.xml.gz"):
-        os.remove("raw_all_pluto.xml.gz")
+    if os.path.exists("raw_es_ripper.xml.gz"):
+        os.remove("raw_es_ripper.xml.gz")
