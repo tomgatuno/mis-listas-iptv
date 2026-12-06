@@ -17,6 +17,7 @@ EPG_URLS = {
     "es_pluto": "https://i.mjh.nz/PlutoTV/es.xml.gz",
     "uk_pluto": "https://i.mjh.nz/PlutoTV/gb.xml.gz",
     "es_ripper": "https://epgshare01.online/epgshare01/epg_ripper_ES1.xml.gz",
+    "rakuten": "https://epgshare01.online/epgshare01/epg_ripper_RAKUTENTV1.xml.gz",
 }
 
 SOURCES = {
@@ -32,10 +33,10 @@ SOURCES = {
     "es_rakuten.m3u": {
         "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/es_rakuten.m3u",
         "epg": "https://raw.githubusercontent.com/tomgatuno/mis-listas-iptv/main/es_rakuten_epg.xml.gz",
-        "raw_epg": "raw_es_ripper.xml.gz",
+        "raw_epg": "raw_rakuten.xml.gz",
         "out_epg": "es_rakuten_epg.xml.gz",
         "id_prefix": "rk",
-        "use_ripper_fallback": False,
+        "use_ripper_fallback": True,
         "filter_latam": True,
     },
     "uk_pluto.m3u": {
@@ -82,14 +83,14 @@ MANUAL_ALIASES = {
     "reinoinfantil": ["reinoinfantil"],
     "lupin": ["lupinthe3rd", "lupiniii", "lupin"],
     "matteljunior": ["junior", "matteljunior"],
-    "peliculastop": ["rakutentvpeliculastop", "peliculastop"],
-    "cineaccion": ["rakutentvcineaccion", "cineaccion"],
-    "cinedrama": ["rakutentvcinedrama", "cinedrama"],
-    "cinecomedia": ["rakutentvcinecomedia", "cinecomedia"],
-    "cineromance": ["rakutentvcineromance", "cineromance"],
-    "cinethriller": ["rakutentvcinethriller", "cinethriller"],
-    "cineespanol": ["rakutentvcineespanol", "cineespanol"],
-    "family": ["rakutentvfamily", "family"],
+    "peliculastop": ["peliculastop", "topmovies"],
+    "cineaccion": ["cineaccion", "actionmovies"],
+    "cinedrama": ["cinedrama", "dramamovies"],
+    "cinecomedia": ["cinecomedia", "comedymovies"],
+    "cineromance": ["cineromance", "romancemovies"],
+    "cinethriller": ["cinethriller", "thrillermovies"],
+    "cineespanol": ["cineespanol", "spanishmovies"],
+    "family": ["family"],
 }
 
 CATEGORY_RULES = [
@@ -152,7 +153,7 @@ def download_file(url, dest_path):
         print(f"Aviso descargando {dest_path}: {e}")
         return False
 
-def parse_xml_gz(gz_path):
+def parse_xml_gz(gz_path, prefer_lang=None):
     if not gz_path or not os.path.exists(gz_path):
         return None, {}, {}
     try:
@@ -177,6 +178,12 @@ def parse_xml_gz(gz_path):
         cid_to_logo = {}
         for ch in root.findall("channel"):
             cid = ch.attrib.get("id", "")
+            # Si hay filtro de idioma (ej. Rakuten multi-país), priorizar .es o Spain
+            is_preferred = True
+            if prefer_lang:
+                cid_low = cid.lower()
+                is_preferred = (".es" in cid_low or "spain" in cid_low or "_es" in cid_low)
+
             icon_el = ch.find("icon")
             logo = icon_el.attrib.get("src", "") if icon_el is not None else ""
             if cid and logo:
@@ -185,15 +192,16 @@ def parse_xml_gz(gz_path):
             for dn in ch.findall("display-name"):
                 if dn.text and cid:
                     norm = normalize_name(dn.text)
-                    if logo and norm not in logo_map:
+                    if logo and (norm not in logo_map or is_preferred):
                         logo_map[norm] = logo
                     if count > 0:
-                        if norm not in active_map or count > active_map[norm]["count"]:
-                            active_map[norm] = {"id": cid, "logo": logo, "count": count}
+                        score = count + (100000 if is_preferred else 0)
+                        if norm not in active_map or score > active_map[norm]["score"]:
+                            active_map[norm] = {"id": cid, "logo": logo, "count": count, "score": score}
 
         for tnorm, cid in title_to_cid.items():
             if tnorm not in active_map and prog_counts.get(cid, 0) > 0:
-                active_map[tnorm] = {"id": cid, "logo": cid_to_logo.get(cid, ""), "count": prog_counts[cid]}
+                active_map[tnorm] = {"id": cid, "logo": cid_to_logo.get(cid, ""), "count": prog_counts[cid], "score": prog_counts[cid]}
 
         return root, active_map, logo_map
     except Exception as e:
@@ -286,7 +294,8 @@ def process_playlist(filename, cfg, blacklist, ripper_data):
     req = urllib.request.Request(cfg["url"], headers=BROWSER_HEADERS)
     raw_lines = urllib.request.urlopen(req, timeout=30).read().decode("utf-8").splitlines()
 
-    base_root, base_active, base_logos = parse_xml_gz(cfg.get("raw_epg"))
+    prefer_lang = "es" if filename == "es_rakuten.m3u" else None
+    base_root, base_active, base_logos = parse_xml_gz(cfg.get("raw_epg"), prefer_lang=prefer_lang)
     rip_root, rip_active, rip_logos = ripper_data if cfg.get("use_ripper_fallback") else (None, {}, {})
     prefix = cfg.get("id_prefix", "ch")
 
@@ -339,7 +348,7 @@ def process_playlist(filename, cfg, blacklist, ripper_data):
                     if not logo:
                         logo = lookup_value(clean_name, rip_logos)
 
-            if match and base_root is not None:
+            if match and (base_root is not None or rip_root is not None):
                 channel_assignments[ch_num] = {
                     "old_cid": match["id"],
                     "source": source_tag,
@@ -368,9 +377,10 @@ def process_playlist(filename, cfg, blacklist, ripper_data):
         f.write("\n".join(output) + "\n")
 
     out_epg = cfg.get("out_epg")
-    if out_epg and base_root is not None:
+    if out_epg and (base_root is not None or rip_root is not None):
         try:
-            build_numbered_epg(base_root, rip_root, channel_assignments, out_epg)
+            ref_root = base_root if base_root is not None else rip_root
+            build_numbered_epg(ref_root, rip_root if base_root is not None else None, channel_assignments, out_epg)
         except Exception as e:
             print(f"Error generando {out_epg}: {e}")
 
@@ -378,6 +388,7 @@ if __name__ == "__main__":
     download_file(EPG_URLS["es_pluto"], "raw_es_pluto.xml.gz")
     download_file(EPG_URLS["uk_pluto"], "raw_uk_pluto.xml.gz")
     download_file(EPG_URLS["es_ripper"], "raw_es_ripper.xml.gz")
+    download_file(EPG_URLS["rakuten"], "raw_rakuten.xml.gz")
 
     ripper_data = parse_xml_gz("raw_es_ripper.xml.gz")
     bl = load_blacklist()
@@ -388,7 +399,7 @@ if __name__ == "__main__":
         except Exception as e:
             print(f"Error procesando {fname}: {e}")
 
-    for temp_file in ("raw_es_pluto.xml.gz", "raw_uk_pluto.xml.gz", "raw_es_ripper.xml.gz"):
+    for temp_file in ("raw_es_pluto.xml.gz", "raw_uk_pluto.xml.gz", "raw_es_ripper.xml.gz", "raw_rakuten.xml.gz"):
         if os.path.exists(temp_file):
             os.remove(temp_file)
             
